@@ -26,6 +26,14 @@ interface Props {
 	onLogs?: (id: number) => void;
 	onNew?: () => void;
 }
+const destination = (host: ProxyHost, showScheme = false) => {
+	if (host.upstreamServiceId) {
+		return host.upstreamService?.name || host.upstreamServiceId;
+	}
+	const address = `${host.forwardHost}:${host.forwardPort}`;
+	return showScheme ? `${host.forwardScheme}://${address}` : address;
+};
+
 export default function Table({
 	data,
 	isFetching,
@@ -66,15 +74,8 @@ export default function Table({
 			columnHelper.accessor((row: any) => row, {
 				id: "forwardHost",
 				header: intl.formatMessage({ id: "column.destination" }),
-				sortFn: (a, b) => {
-					const aVal = `${a.original.forwardHost}:${a.original.forwardPort}`;
-					const bVal = `${b.original.forwardHost}:${b.original.forwardPort}`;
-					return aVal.localeCompare(bVal);
-				},
-				cell: (info: any) => {
-					const value = info.getValue();
-					return `${value.forwardScheme}://${value.forwardHost}:${value.forwardPort}`;
-				},
+				sortFn: (a, b) => destination(a.original).localeCompare(destination(b.original)),
+				cell: (info: any) => destination(info.getValue(), true),
 			}),
 			columnHelper.accessor((row: any) => row.certificate, {
 				id: "certificate",

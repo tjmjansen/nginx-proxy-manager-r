@@ -1,11 +1,16 @@
 import { useCheckVersion, useHealth } from "src/hooks";
 import { T } from "src/locale";
 
+const repositoryUrl = "https://github.com/tjmjansen/nginx-proxy-manager-r";
+
 export function SiteFooter() {
 	const health = useHealth();
 	const { data: versionData } = useCheckVersion();
 
 	const getVersion = () => {
+		if (versionData?.current) {
+			return versionData.current;
+		}
 		if (!health.data) {
 			return "";
 		}
@@ -21,7 +26,7 @@ export function SiteFooter() {
 						<ul className="list-inline list-inline-dots mb-0">
 							<li className="list-inline-item">
 								<a
-									href="https://github.com/NginxProxyManager/nginx-proxy-manager"
+									href={repositoryUrl}
 									target="_blank"
 									className="link-secondary"
 									rel="noopener"
@@ -47,7 +52,11 @@ export function SiteFooter() {
 							</li>
 							<li className="list-inline-item">
 								<a
-									href={`https://github.com/NginxProxyManager/nginx-proxy-manager/releases/tag/${getVersion()}`}
+									href={
+										versionData?.current
+											? `${repositoryUrl}/releases/tag/${encodeURIComponent(versionData.current)}`
+											: `${repositoryUrl}/releases`
+									}
 									className="link-secondary"
 									target="_blank"
 									rel="noopener"
@@ -59,7 +68,7 @@ export function SiteFooter() {
 							{versionData?.updateAvailable && versionData?.latest && (
 								<li className="list-inline-item">
 									<a
-										href={`https://github.com/NginxProxyManager/nginx-proxy-manager/releases/tag/${versionData.latest}`}
+										href={`${repositoryUrl}/releases/tag/${encodeURIComponent(versionData.latest)}`}
 										className="link-warning fw-bold"
 										target="_blank"
 										rel="noopener"

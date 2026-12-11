@@ -1,7 +1,9 @@
+import { NavLink } from "react-router-dom";
 import { T } from "src/locale";
 import DefaultSite from "./DefaultSite";
 
 export default function Layout() {
+	const linkClass = "list-group-item list-group-item-action d-flex align-items-center";
 	// Taken from https://preview.tabler.io/settings.html
 	// Refer to that when updating this content
 
@@ -20,13 +22,9 @@ export default function Layout() {
 					<div className="col-12 col-md-3 border-end">
 						<div className="card-body mt-0 pt-0">
 							<div className="list-group list-group-transparent">
-								<a
-									href="#"
-									className="list-group-item list-group-item-action d-flex align-items-center active"
-									onClick={(e) => e.preventDefault()}
-								>
+								<NavLink to="/settings" className={linkClass} end>
 									<T id="settings.default-site" />
-								</a>
+								</NavLink>
 							</div>
 						</div>
 					</div>

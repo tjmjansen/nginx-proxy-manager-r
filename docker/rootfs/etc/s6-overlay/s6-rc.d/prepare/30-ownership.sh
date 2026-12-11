@@ -46,6 +46,13 @@ for loc in "${locations[@]}"; do
 	chownit "$loc"
 done
 
+if [ "${NPM_VRRP_ENABLED:-}" = "true" ] && [ -d /run/npm-vrrp-control ]; then
+	chownit /run/npm-vrrp-control false
+	if [ ! -e /run/npm-vrrp-control/priority-offset ]; then
+		(umask 022; set -o noclobber; printf '0\n' > /run/npm-vrrp-control/priority-offset)
+	fi
+fi
+
 # Ensure the JWT key file is owned by the runtime user, even when the /data
 # directory ownership already matches PUID:PGID (chownit skips recursion then)
 if [ -f /data/keys.json ]; then

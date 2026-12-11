@@ -3,7 +3,8 @@ import { ProxyAgent } from "proxy-agent";
 import { debug, remoteVersion as logger } from "../logger.js";
 import pjson from "../package.json" with { type: "json" };
 
-const VERSION_URL = "https://api.github.com/repos/NginxProxyManager/nginx-proxy-manager/releases/latest";
+const VERSION_URL = "https://api.github.com/repos/tjmjansen/nginx-proxy-manager-r/releases/latest";
+const releaseVersion = /^v?(\d+)\.(\d+)\.(\d+)(-[\w.-]+)?(?:\+[\w.-]+)?$/;
 
 const internalRemoteVersion = {
 	cache_timeout: 1000 * 60 * 15, // 15 minutes
@@ -22,6 +23,9 @@ const internalRemoteVersion = {
 		) {
 			const raw = await internalRemoteVersion.fetchUrl(VERSION_URL);
 			const data = JSON.parse(raw);
+			if (typeof data?.tag_name !== "string" || !releaseVersion.test(data.tag_name)) {
+				throw new Error("GitHub did not return a versioned release tag");
+			}
 			internalRemoteVersion.last_result = data;
 			internalRemoteVersion.last_fetch_time = Date.now();
 		} else {
@@ -29,8 +33,8 @@ const internalRemoteVersion = {
 		}
 
 		const latestVersion = internalRemoteVersion.last_result.tag_name;
-		const version = pjson.version.split("-").shift().split(".");
-		const currentVersion = `v${version[0]}.${version[1]}.${version[2]}`;
+		const buildVersion = process.env.NPM_BUILD_VERSION;
+		const currentVersion = buildVersion && releaseVersion.test(buildVersion) ? buildVersion : `v${pjson.version}`;
 		return {
 			current: currentVersion,
 			latest: latestVersion,
@@ -64,20 +68,17 @@ const internalRemoteVersion = {
 	},
 
 	compareVersions: (current, latest) => {
-		const cleanCurrent = current.replace(/^v/, "");
-		const cleanLatest = latest.replace(/^v/, "");
-
-		const currentParts = cleanCurrent.split(".").map(Number);
-		const latestParts = cleanLatest.split(".").map(Number);
-
-		for (let i = 0; i < Math.max(currentParts.length, latestParts.length); i++) {
-			const curr = currentParts[i] || 0;
-			const lat = latestParts[i] || 0;
+		const currentParts = current.match(releaseVersion);
+		const latestParts = latest.match(releaseVersion);
+		if (!currentParts || !latestParts) return false;
+		for (let i = 1; i <= 3; i++) {
+			const curr = Number(currentParts[i]);
+			const lat = Number(latestParts[i]);
 
 			if (lat > curr) return true;
 			if (lat < curr) return false;
 		}
-		return false;
+		return Boolean(currentParts[4] && !latestParts[4]);
 	},
 };
 

@@ -54,6 +54,21 @@
 			"maximum": 65535,
 			"example": 8080
 		},
+		"upstream_service_id": {
+			"type": ["string", "null"],
+			"minLength": 36,
+			"maxLength": 36,
+			"pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+			"description": "Stable upstream service ID for the default location"
+		},
+		"upstream_service": {
+			"type": ["object", "null"],
+			"required": ["id", "name"],
+			"properties": {
+				"id": { "type": "string" },
+				"name": { "type": "string" }
+			}
+		},
 		"access_list_id": {
 			"$ref": "../common.json#/properties/access_list_id"
 		},

@@ -1,0 +1,193 @@
+services:
+  primary:
+    image: ${NPM_IMAGE:-tjmjansen/nginx-proxy-manager-r:latest}
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      NPM_SYNC_ENABLED: "false"
+      NPM_VRRP_ENABLED: "${NPM_VRRP_ENABLED:-false}"
+      NPM_VRRP_BASE_PRIORITY: "${VRRP_PRIORITY:-150}"
+    ports:
+      - "${PRIMARY_HTTP_PORT:-80}:80"
+      - target: 81
+        published: "${PRIMARY_ADMIN_PORT:-81}"
+        host_ip: "${PRIMARY_ADMIN_BIND_IP:?Set PRIMARY_ADMIN_BIND_IP to the management or loopback address}"
+      - "${PRIMARY_HTTPS_PORT:-443}:443"
+    volumes:
+      - primary-data:/data
+      - primary-letsencrypt:/etc/letsencrypt
+      - vrrp-control:/run/npm-vrrp-control
+      - vrrp-status:/run/npm-vrrp-status:ro
+
+  keepalived:
+    image: ghcr.io/stefgo/keepalived:latest
+    profiles: [vrrp]
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+      - NET_RAW
+    depends_on:
+      - primary
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      VRRP_1_AUTH_PASS: "${VRRP_PASSWORD:-}"
+      KEEPALIVED_ROUTER_ID: "${KEEPALIVED_ROUTER_ID:-NPM_NODE1}"
+      VRRP_PRIORITY: "${VRRP_PRIORITY:-150}"
+      VRRP_LOCAL_IP: "${VRRP_LOCAL_IP:-}"
+      VRRP_PEER_IP: "${VRRP_PEER_IP:-}"
+      VRRP_VIRTUAL_IP: "${VRRP_VIRTUAL_IP:-}"
+    entrypoint: ["/bin/sh", "/opt/npm-vrrp/bridge.sh", "start"]
+    configs:
+      - source: keepalived-config
+        target: /etc/keepalived/keepalived.conf
+      - source: keepalived-bridge
+        target: /opt/npm-vrrp/bridge.sh
+    volumes:
+      # Keepalived rejects track files on a read-only mount.
+      - vrrp-control:/run/npm-vrrp-control
+      - vrrp-status:/run/npm-vrrp-status
+
+volumes:
+  primary-data:
+  primary-letsencrypt:
+  vrrp-control:
+  vrrp-status:
+
+configs:
+  keepalived-config:
+    content: |
+      global_defs {
+          include /run/npm-vrrp-router.conf
+          enable_script_security
+          script_user root
+          vrrp_notify_fifo /run/npm-vrrp-events
+          vrrp_notify_fifo_script "/bin/sh /opt/npm-vrrp/bridge.sh events"
+          fifo_write_vrrp_states_on_reload
+      }
+
+      track_file npm_priority {
+          file "/run/npm-vrrp-control/priority-offset"
+          weight 1
+      }
+
+      vrrp_script chk_http {
+          script "/bin/sh /opt/npm-vrrp/bridge.sh check ${VRRP_LOCAL_IP:-} 80"
+          interval 2
+          timeout 2
+          fall 3
+          rise 5
+          init_fail
+      }
+
+      vrrp_script chk_https {
+          script "/bin/sh /opt/npm-vrrp/bridge.sh check ${VRRP_LOCAL_IP:-} 443"
+          interval 2
+          timeout 2
+          fall 3
+          rise 5
+          init_fail
+      }
+
+      vrrp_instance NPM {
+          state BACKUP
+          interface ${VRRP_INTERFACE:-ens192}
+          version 2
+          virtual_router_id ${VRRP_VIRTUAL_ROUTER_ID:-54}
+          include /run/npm-vrrp-instance.conf
+          advert_int 1
+          unicast_src_ip ${VRRP_LOCAL_IP:-}
+          check_unicast_src
+          unicast_peer {
+              ${VRRP_PEER_IP:-}
+          }
+          virtual_ipaddress {
+              ${VRRP_VIRTUAL_IP:-}
+          }
+          track_script {
+              chk_http
+              chk_https
+          }
+          track_file {
+              npm_priority
+          }
+          notify_priority_changes true
+      }
+
+  keepalived-bridge:
+    content: |
+      #!/bin/sh
+      set -eu
+      umask 022
+
+      status_dir=/run/npm-vrrp-status
+
+      case "$$1" in
+        start)
+          : "$${VRRP_LOCAL_IP:?Set VRRP_LOCAL_IP to this VM's address}"
+          : "$${VRRP_PEER_IP:?Set VRRP_PEER_IP to the other VM's address}"
+          : "$${VRRP_VIRTUAL_IP:?Set VRRP_VIRTUAL_IP to the shared address with CIDR prefix}"
+          case "$$KEEPALIVED_ROUTER_ID" in
+            ''|*[!a-zA-Z0-9._-]*) echo "KEEPALIVED_ROUTER_ID must contain only letters, digits, dots, underscores or hyphens" >&2; exit 1 ;;
+          esac
+          case "$$VRRP_PRIORITY" in
+            ''|*[!0-9]*) echo "VRRP_PRIORITY must be an integer from 1 to 254" >&2; exit 1 ;;
+          esac
+          if ! [ "$$VRRP_PRIORITY" -ge 1 ] || ! [ "$$VRRP_PRIORITY" -le 254 ]; then
+            echo "VRRP_PRIORITY must be an integer from 1 to 254" >&2
+            exit 1
+          fi
+          password=$$VRRP_1_AUTH_PASS
+          case "$$password" in
+            ''|*[\"#!]*) echo "Set VRRP_PASSWORD without double quotes, # or !" >&2; exit 1 ;;
+          esac
+          # Keep shell character classes clear of Komodo's opening variable delimiter.
+          if [ "$$(printf '%s' "$$password" | tr -d '[:space:]')" != "$$password" ]; then
+            echo "VRRP_PASSWORD must not contain whitespace" >&2
+            exit 1
+          fi
+          if [ "$${#password}" -gt 8 ]; then
+            echo "VRRP_PASSWORD must be at most 8 characters" >&2
+            exit 1
+          fi
+          (
+            umask 077
+            printf 'router_id %s\n' "$$KEEPALIVED_ROUTER_ID" > /run/npm-vrrp-router.conf
+            printf 'priority %s\nauthentication {\n    auth_type PASS\n    auth_pass %s\n}\n' \
+              "$$VRRP_PRIORITY" "$$password" > /run/npm-vrrp-instance.conf
+          )
+          rm -f "$$status_dir/state" "$$status_dir/heartbeat"
+          for attempt in $$(seq 1 30); do
+            [ ! -f /run/npm-vrrp-control/priority-offset ] || break
+            sleep 1
+          done
+          if [ ! -f /run/npm-vrrp-control/priority-offset ]; then
+            echo "NPM did not initialize the VRRP control volume. Check NPM_VRRP_ENABLED." >&2
+            exit 1
+          fi
+          exec /usr/local/bin/entrypoint.sh
+          ;;
+        check)
+          touch "$$status_dir/heartbeat" || :
+          exec /usr/bin/nc -z -w 1 "$$2" "$$3"
+          ;;
+        events)
+          trap 'rm -f "$$status_dir/state"' EXIT
+          trap 'exit' TERM INT
+          while read -r type instance role priority; do
+            [ "$$type" = INSTANCE ] && [ "$$instance" = '"NPM"' ] || continue
+            case "$$role" in
+              MASTER|BACKUP|FAULT|STOP|DELETED) ;;
+              MASTER_PRIORITY|BACKUP_PRIORITY) role=$${role%_PRIORITY} ;;
+              *) continue ;;
+            esac
+            case "$$priority" in
+              ''|*[!0-9]*) continue ;;
+            esac
+            printf '%s %s\n' "$$role" "$$priority" > "$$status_dir/state.tmp"
+            mv -f "$$status_dir/state.tmp" "$$status_dir/state"
+          done < "$$2"
+          ;;
+        *) exit 2 ;;
+      esac

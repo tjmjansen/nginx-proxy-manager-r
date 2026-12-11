@@ -7,6 +7,7 @@ import { castJsonIfNeed, convertBoolFieldsToInt, convertIntFieldsToBool } from "
 import AccessList from "./access_list.js";
 import Certificate from "./certificate.js";
 import now from "./now_helper.js";
+import UpstreamService from "./upstream_service.js";
 import User from "./user.js";
 
 Model.knex(db());
@@ -74,7 +75,7 @@ class ProxyHost extends Model {
 	}
 
 	static get defaultAllowGraph() {
-		return "[owner,access_list.[clients,items],certificate]";
+		return "[owner,access_list.[clients,items],certificate,upstream_service]";
 	}
 
 	static get defaultExpand() {
@@ -87,6 +88,15 @@ class ProxyHost extends Model {
 
 	static get relationMappings() {
 		return {
+			upstream_service: {
+				relation: Model.BelongsToOneRelation,
+				modelClass: UpstreamService,
+				join: {
+					from: "proxy_host.upstream_service_id",
+					to: "upstream_service.id",
+				},
+				modify: (qb) => qb.select("upstream_service.id", "upstream_service.name"),
+			},
 			owner: {
 				relation: Model.HasOneRelation,
 				modelClass: User,

@@ -1,0 +1,130 @@
+# NPM Sync on two VMs
+
+Each VM runs one NPM container and stores its data in local volumes. Set `NPM_IMAGE` to the same fork release tag
+on both VMs. The image includes the ToYoNiX worker, so Komodo only needs the Compose file and environment variables
+to deploy the stack.
+
+To build the image from the repository root, use the version from `.version` so the worker can identify
+supported certificate APIs.
+
+```sh
+docker build -f docker/Dockerfile --build-arg BUILD_VERSION="$(cat .version)" -t npm-local:upstreams .
+```
+
+## Primary VM
+
+Set `PRIMARY_ADMIN_BIND_IP` to the private IP address of the primary VM so the replica can reach its admin API.
+Allow the replica VM to reach that address and admin port through your firewall. The example uses port 81.
+You can also use an existing HTTPS endpoint reachable from the replica's worker.
+
+```sh
+docker compose -f docker/docker-compose.primary.yml up -d
+```
+
+Complete NPM setup and create an account for the worker. NPM Sync is disabled on this VM.
+
+## Replica VM
+
+Set `REPLICA_ADMIN_BIND_IP` to the replica's management address, or use a loopback address and access NPM
+through an SSH tunnel. Start NPM on the replica with `NPM_SYNC_ENABLED=false` for the initial setup.
+
+```sh
+docker compose -f docker/docker-compose.replica.yml up -d replica
+```
+
+Complete setup and create a dedicated NPM Sync account. Set the following variables on the replica through
+an untracked Compose env file or your deployment environment.
+
+| Variable | Value |
+| --- | --- |
+| `NPM_SYNC_PRIMARY_URL` | Admin URL of the primary VM as reached from the replica's worker, such as `http://primary.example.test:81` |
+| `NPM_SYNC_PRIMARY_USERNAME`, `NPM_SYNC_PRIMARY_PASSWORD` | Account on the primary |
+| `NPM_SYNC_REPLICA_USERNAME`, `NPM_SYNC_REPLICA_PASSWORD` | Account on the replica |
+| `NPM_SYNC_WEB_PASSWORD` | Required password for the worker's HTTP API. The NPM backend uses it to read status and start runs |
+| `NPM_SYNC_ENABLED` | Starts the embedded worker and enables the integration page. Defaults to `true` in the replica example and to off in NPM itself |
+| `NPM_SYNC_DRY_RUN` | Defaults to `true`. Set to `false` after reviewing the trial run |
+
+Set `NPM_SYNC_ENABLED=true` and redeploy the replica in Komodo. With Docker Compose, use:
+
+```sh
+docker compose -f docker/docker-compose.replica.yml pull replica
+docker compose -f docker/docker-compose.replica.yml up -d replica
+```
+
+For an existing deployment, stop the old `npm-sync` container before enabling the embedded worker. Reuse the
+replica's data and certificate volumes. The worker connects to the replica through its local admin API.
+Open **High Availability → NPM Sync** to start a run from **Dashboard**, filter the last run's results in **Objects**,
+or read the worker's buffered **Logs**. In Komodo, worker logs also appear in the replica container's logs.
+
+Set `NPM_SYNC_ENABLED=false` and redeploy the replica to stop the worker and disable the integration.
+
+The worker accepts NPM instances that report version `1.0.0` or later for certificate sync. Both sides still
+need the certificate API endpoints used by the worker. For uploaded custom certificates, NPM versions newer than 2.16.0
+withhold private keys from the API. Review the worker's certificate results before depending on HTTPS on the replica.
+
+## Upstream synchronization
+
+1. List services on both instances with `GET /api/nginx/upstream-services`.
+2. Compare services by `id`. For each missing or changed service, send its settings (omit `id` from the body) to
+   `PUT /api/nginx/upstream-services/{id}` on the replica. The endpoint accepts the source UUID for both creates
+   and updates.
+3. Include the same UUID as `upstream_service_id` when creating or updating a dependent proxy host. Send
+   `null` together with the three forward fields when switching back to a single backend. Skip a dependent host
+   when its upstream service update fails.
+4. Remove obsolete services only after reconciling proxy hosts. A service still used by a host returns HTTP
+   `409`. In a dry run, report planned operations without sending mutation requests.
+
+For manual validation, create an upstream named `ntfy`, add two reachable backends as primary servers, and
+select it as the default destination of a proxy host. Use the same UUID on the replica to verify that a local
+host can use the copied service.
+
+## Failover with Keepalived
+
+The [primary](docker-compose.primary.yml) and [replica](docker-compose.replica.yml) stacks each include
+`ghcr.io/stefgo/keepalived:latest` under the optional `vrrp` profile. The configuration and helper script are
+inline in each Compose file. Use Docker Compose 2.23.1 or later.
+Both files use the same `configs:` section and pass the local router ID and base priority through the service environment.
+
+| Setting | Primary | Replica |
+| --- | --- | --- |
+| `KEEPALIVED_ROUTER_ID` | `NPM_NODE1` | `NPM_NODE2` |
+| `VRRP_LOCAL_IP` | Fixed address of the primary VM | Fixed address of the replica VM |
+| `VRRP_PEER_IP` | Fixed address of the replica VM | Fixed address of the primary VM |
+| `VRRP_PRIORITY` | `150` | `100` |
+| `VRRP_INTERFACE` | `ens192` | `ens192` |
+| `VRRP_VIRTUAL_IP` | Shared virtual address with CIDR prefix | Same address and prefix as the primary |
+| `VRRP_VIRTUAL_ROUTER_ID` | `54` | `54` |
+
+1. On each Linux VM, set `COMPOSE_PROFILES=vrrp`, `NPM_VRRP_ENABLED=true`, the three address variables in
+   the table and the same `VRRP_PASSWORD` in the Komodo stack environment. The password must be at most eight
+   characters. If you override `KEEPALIVED_ROUTER_ID`, use a distinct name on each VM. Keepalived uses VRRPv2
+   with password authentication and preemption enabled.
+2. Deploy each stack on its own VM. Allow IP protocol 112 between the fixed addresses. Keep ports 80 and 443
+   published on both hosts. Keepalived runs the two TCP checks against each VM's own IP.
+3. Verify that the replica serves the expected hosts and certificates after an applied sync. Point client DNS or
+   the router's port forwarding for HTTP and HTTPS at the virtual IP. NPM Sync uses the primary VM's fixed
+   management address in `NPM_SYNC_PRIMARY_URL`.
+
+### VRRP status and manual failover in NPM
+
+**High Availability → CARP** shows the local Keepalived VRRP role and effective priority. To move the virtual IP
+to the replica, open NPM on the primary's fixed management address and select **Disable node**. Keepalived
+puts the local VRRP instance into `FAULT`. Verify that the healthy replica reports `MASTER` and serves traffic
+through the virtual IP. Maintenance mode persists across container restarts.
+
+While the local role is `MASTER` or `BACKUP`, use **Apply priority** to set a priority from 1 to 254 or
+**Restore base priority** to undo the override. Use the higher priority on the healthy node that should hold the
+virtual IP when preemption is enabled.
+
+Select **Enable node** from the same management address to rejoin VRRP at the configured base priority. The
+primary can take over again when it is healthy and preemption is enabled.
+
+The Keepalived container retains the host networking privileges. NPM accesses the control and status volumes
+through its usual container permissions. Traffic failover and the NPM Sync direction are independent.
+
+## Updating the embedded worker
+
+Enable the [Renovate app](https://github.com/apps/renovate) for the fork. The repository's Renovate configuration
+opens update PRs for the pinned ToYoNiX commit in `docker/Dockerfile`. The **Build and test NPM Sync** PR check
+applies the fork's patch and runs the Go tests. Review the changes and test a sync on the replica before releasing
+a new image. Updates are merged manually.

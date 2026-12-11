@@ -4,6 +4,7 @@ import {
 	IconFileText,
 	IconHome,
 	IconLock,
+	IconRefresh,
 	IconSettings,
 	IconShield,
 	IconUser,
@@ -49,6 +50,11 @@ const menuItems: MenuItem[] = [
 				label: "proxy-hosts",
 				permissionSection: PROXY_HOSTS,
 				permission: VIEW,
+			},
+			{
+				to: "/nginx/upstreams",
+				label: "upstream-services",
+				permissionSection: ADMIN,
 			},
 			{
 				to: "/nginx/redirection",
@@ -103,6 +109,15 @@ const menuItems: MenuItem[] = [
 		permissionSection: ADMIN,
 	},
 	{
+		icon: IconRefresh,
+		label: "high-availability",
+		permissionSection: ADMIN,
+		items: [
+			{ to: "/npm-sync", label: "npm-sync" },
+			{ to: "/carp", label: "carp" },
+		],
+	},
+	{
 		to: "/settings",
 		icon: IconSettings,
 		label: "settings",
@@ -154,7 +169,7 @@ const getMenuDropown = (item: MenuItem, onClick?: () => void) => {
 					role="button"
 				>
 					<span className="nav-link-icon d-md-none d-lg-inline-block">
-						<IconDeviceDesktop height={24} width={24} />
+						{item.icon && React.createElement(item.icon, { height: 24, width: 24 })}
 					</span>
 					<span className="nav-link-title">
 						<T id={item.label} />

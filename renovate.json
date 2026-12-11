@@ -1,0 +1,19 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["schedule:weekly"],
+	"enabledManagers": ["custom.regex"],
+	"automerge": false,
+	"customManagers": [
+		{
+			"customType": "regex",
+			"managerFilePatterns": ["/^docker\\/Dockerfile$/"],
+			"matchStrings": [
+				"ADD https://github\\.com/ToYoNiX/nginx-proxy-manager-sync\\.git#(?<currentDigest>[0-9a-f]{40})[ \\t]+/src/"
+			],
+			"datasourceTemplate": "git-refs",
+			"depNameTemplate": "ToYoNiX/nginx-proxy-manager-sync",
+			"packageNameTemplate": "https://github.com/ToYoNiX/nginx-proxy-manager-sync.git",
+			"currentValueTemplate": "main"
+		}
+	]
+}

@@ -1,0 +1,30 @@
+name: Check NPM Sync
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/check-npm-sync.yml
+      - .dockerignore
+      - docker/Dockerfile
+      - docker/npm-sync/**
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    name: Build and test NPM Sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: npm-sync-build
+          outputs: type=cacheonly

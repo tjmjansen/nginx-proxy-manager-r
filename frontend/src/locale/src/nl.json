@@ -152,6 +152,9 @@
 	"cancel": {
 		"defaultMessage": "Annuleren"
 	},
+	"carp": {
+		"defaultMessage": "CARP"
+	},
 	"certificate": {
 		"defaultMessage": "Certificaat"
 	},
@@ -440,6 +443,9 @@
 	"form.unsaved-changes": {
 		"defaultMessage": "Je hebt niet-opgeslagen wijzigingen. Weet je zeker dat je ze wilt weggooien?"
 	},
+	"high-availability": {
+		"defaultMessage": "High Availability"
+	},
 	"host.flags.block-exploits": {
 		"defaultMessage": "Veelvoorkomende kwetsbaarheden blokkeren"
 	},
@@ -586,6 +592,33 @@
 	},
 	"notification.success": {
 		"defaultMessage": "Succes"
+	},
+	"npm-sync.all-actions": {
+		"defaultMessage": "Alle acties"
+	},
+	"npm-sync.clear-logs-confirm": {
+		"defaultMessage": "De logbuffer van NPM Sync wissen?"
+	},
+	"npm-sync.last-copied": {
+		"defaultMessage": "Laatst gekopieerd"
+	},
+	"npm-sync.log-time": {
+		"defaultMessage": "Tijd"
+	},
+	"npm-sync.object-type": {
+		"defaultMessage": "Objecttype"
+	},
+	"npm-sync.objects": {
+		"defaultMessage": "Objecten"
+	},
+	"npm-sync.objects-empty": {
+		"defaultMessage": "Geen overeenkomende synchronisatieobjecten."
+	},
+	"npm-sync.search-objects": {
+		"defaultMessage": "Objecten zoeken"
+	},
+	"npm-sync.simulated": {
+		"defaultMessage": "Proefrun"
 	},
 	"object.actions-title": {
 		"defaultMessage": "{object} #{id}"
@@ -850,6 +883,38 @@
 	},
 	"users": {
 		"defaultMessage": "Gebruikers"
+	},
+	"vrrp.apply-priority": {
+		"defaultMessage": "Prioriteit toepassen"
+	},
+	"vrrp.base-priority": {
+		"defaultMessage": "Basisprioriteit"
+	},
+	"vrrp.disable-node": {
+		"defaultMessage": "Node uitschakelen"
+	},
+	"vrrp.disabled": {
+		"defaultMessage": "VRRP-integratie staat uit"
+	},
+	"vrrp.effective-priority": {
+		"defaultMessage": "Effectieve prioriteit"
+	},
+	"vrrp.enable-node": {
+		"defaultMessage": "Node inschakelen"
+	},
+	"vrrp.local-role": {
+		"defaultMessage": "Lokale VRRP-rol"
+	},
+	"vrrp.maintenance-active": {
+		"defaultMessage": "Onderhoudsmodus is actief"
+	},
+	"vrrp.new-priority": {
+		"defaultMessage": "Nieuwe prioriteit"
+	},
+	"vrrp.reset-priority": {
+		"defaultMessage": "Basisprioriteit herstellen"
+	},
+	"vrrp.unavailable": {
+		"defaultMessage": "Keepalived-status is niet beschikbaar"
 	}
 }
-
