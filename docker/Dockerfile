@@ -1,9 +1,19 @@
 # This is a Dockerfile intended to be built using `docker buildx`
 # for multi-arch support. Building with `docker build` may have unexpected results.
 
-# This file assumes that the frontend has been built using ./scripts/frontend-build
-
 ARG BASE_IMAGE=nginxproxymanager/nginx-full:certbot-node
+
+FROM --platform=$BUILDPLATFORM $BASE_IMAGE AS frontend-build
+WORKDIR /app/frontend
+ENV CI=true NODE_OPTIONS="--openssl-legacy-provider"
+COPY frontend/package.json frontend/yarn.lock ./
+RUN yarn install --frozen-lockfile --production=false
+COPY frontend/ ./
+RUN yarn locale-compile && yarn build && test -f dist/index.html
+
+FROM frontend-build AS frontend-test
+RUN yarn lint && yarn vitest run --no-color
+
 FROM nginxproxymanager/testca AS testca
 FROM $BASE_IMAGE
 
@@ -38,7 +48,7 @@ RUN /tmp/install-s6 "${TARGETPLATFORM}" && rm -f /tmp/install-s6
 EXPOSE 80 81 443
 
 COPY backend       /app
-COPY frontend/dist /app/frontend
+COPY --from=frontend-build /app/frontend/dist/ /app/frontend/
 COPY docker/rootfs /
 
 # Copy test CA cert for use in container and add to trusted certs from a self-signed CA

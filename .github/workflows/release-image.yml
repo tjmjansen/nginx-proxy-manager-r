@@ -47,9 +47,6 @@ jobs:
             printf 'created=%s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Build and test the frontend
-        run: bash scripts/ci/frontend-build
-
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
         with:
@@ -63,6 +60,14 @@ jobs:
         with:
           username: tjmjansen
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and test the frontend
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: frontend-test
+          outputs: type=cacheonly
 
       - name: Build and push the release image
         uses: docker/build-push-action@v7

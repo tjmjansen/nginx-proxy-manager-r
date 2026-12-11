@@ -7,7 +7,6 @@ To build the image from the repository root, use the version from `.version` so 
 supported certificate APIs.
 
 ```sh
-./scripts/ci/frontend-build
 docker build -f docker/Dockerfile --build-arg BUILD_VERSION="$(cat .version)" -t npm-local:upstreams .
 ```
 
