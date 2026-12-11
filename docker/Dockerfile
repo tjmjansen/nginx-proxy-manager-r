@@ -15,7 +15,8 @@ RUN yarn locale-compile && yarn build && test -f dist/index.html
 FROM frontend-build AS frontend-test
 RUN yarn lint && yarn vitest run --no-color
 
-FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS npm-sync-build
+# The pinned ToYoNiX source requires Go 1.27.3 or later.
+FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS npm-sync-build
 WORKDIR /src
 ADD https://github.com/ToYoNiX/nginx-proxy-manager-sync.git#7ef59fdc8039beca047fa8c759295df3b00dfc2c /src/
 COPY docker/npm-sync/upstream-services.patch /tmp/upstream-services.patch
