@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { T } from "src/locale";
 import DefaultSite from "./DefaultSite";
 
@@ -27,6 +28,9 @@ export default function Layout() {
 								>
 									<T id="settings.default-site" />
 								</a>
+								<Link to="/settings/npm-sync" className="list-group-item list-group-item-action">
+									<T id="npm-sync" />
+								</Link>
 							</div>
 						</div>
 					</div>

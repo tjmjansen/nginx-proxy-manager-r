@@ -1,0 +1,46 @@
+{
+	"operationId": "getNpmSyncStatus",
+	"summary": "Check the configured NPM Sync worker",
+	"security": [{ "bearerAuth": [] }],
+	"responses": {
+		"200": {
+			"description": "Worker connectivity and dashboard link",
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"required": ["status", "dashboard"],
+						"properties": {
+							"status": { "type": "string", "enum": ["disabled", "reachable", "unavailable"] },
+							"dashboard": { "type": ["string", "null"] },
+							"running": { "type": "boolean" },
+							"dry_run": { "type": "boolean" },
+							"last_run": { "type": ["string", "null"] },
+							"last_run_ok": { "type": ["boolean", "null"] },
+							"instances": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": ["role", "url", "reachable"],
+									"properties": {
+										"role": { "type": "string", "enum": ["master", "backup"] },
+										"url": { "type": "string" },
+										"reachable": { "type": "boolean" }
+									}
+								}
+							},
+							"errors": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": ["name", "type"],
+									"properties": { "name": { "type": "string" }, "type": { "type": "string" } }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

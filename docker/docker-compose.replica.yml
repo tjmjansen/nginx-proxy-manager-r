@@ -1,0 +1,46 @@
+services:
+  replica:
+    image: ${NPM_IMAGE:-npm-local:upstreams}
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      NPM_SYNC_ENABLED: ${NPM_SYNC_ENABLED:-true}
+      NPM_SYNC_URL: http://npm-sync:8080
+      NPM_SYNC_DASHBOARD_URL: ${NPM_SYNC_DASHBOARD_URL:-}
+      NPM_SYNC_WEB_USERNAME: ${NPM_SYNC_WEB_USERNAME:-admin}
+      NPM_SYNC_WEB_PASSWORD: ${NPM_SYNC_WEB_PASSWORD:-}
+    ports:
+      - "${REPLICA_HTTP_PORT:-80}:80"
+      - "${REPLICA_ADMIN_BIND_IP:-127.0.0.1}:${REPLICA_ADMIN_PORT:-81}:81"
+      - "${REPLICA_HTTPS_PORT:-443}:443"
+    volumes:
+      - replica-data:/data
+      - replica-letsencrypt:/etc/letsencrypt
+
+  npm-sync:
+    image: npm-sync-local:upstreams
+    build:
+      context: ./npm-sync
+      additional_contexts:
+        toyonix: "https://github.com/ToYoNiX/nginx-proxy-manager-sync.git#7ef59fdc8039beca047fa8c759295df3b00dfc2c"
+    profiles: [sync]
+    restart: unless-stopped
+    depends_on: [replica]
+    ports:
+      - "127.0.0.1:${NPM_SYNC_PORT:-6720}:8080"
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      MASTER_URL: ${NPM_SYNC_PRIMARY_URL:-}
+      MASTER_USERNAME: ${NPM_SYNC_PRIMARY_USERNAME:-}
+      MASTER_PASSWORD: ${NPM_SYNC_PRIMARY_PASSWORD:-}
+      BACKUP1_URL: http://replica:81
+      BACKUP1_USERNAME: ${NPM_SYNC_REPLICA_USERNAME:-}
+      BACKUP1_PASSWORD: ${NPM_SYNC_REPLICA_PASSWORD:-}
+      WEB_USERNAME: ${NPM_SYNC_WEB_USERNAME:-admin}
+      WEB_PASSWORD: ${NPM_SYNC_WEB_PASSWORD:-}
+      DRY_RUN: ${NPM_SYNC_DRY_RUN:-true}
+      NPM_SYNC_UPSTREAM_SERVICES: "true"
+
+volumes:
+  replica-data:
+  replica-letsencrypt:

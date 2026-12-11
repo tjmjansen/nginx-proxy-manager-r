@@ -7,6 +7,7 @@ import internalAuditLog from "./audit-log.js";
 import internalCertificate from "./certificate.js";
 import internalHost from "./host.js";
 import internalNginx from "./nginx.js";
+import { assertProxyTarget } from "./upstream-service.js";
 
 const omissions = () => {
 	return ["is_deleted", "owner.is_deleted"];
@@ -46,9 +47,15 @@ const internalProxyHost = {
 					});
 				});
 			})
-			.then(() => {
+			.then(async () => {
 				// At this point the domains should have been checked
 				thisData.owner_user_id = access.token.getUserId(1);
+				await assertProxyTarget(access, thisData);
+				if (thisData.upstream_service_id) {
+					thisData.forward_scheme ??= "http";
+					thisData.forward_host ??= "127.0.0.1";
+					thisData.forward_port ??= 80;
+				}
 
 				// Don't clean the ssl_forced/http2_support/hsts_* fields yet if a
 				// certificate is about to be requested. certificate_id has already
@@ -163,7 +170,7 @@ const internalProxyHost = {
 			.then(() => {
 				return internalProxyHost.get(access, { id: thisData.id });
 			})
-			.then((row) => {
+			.then(async (row) => {
 				if (row.id !== thisData.id) {
 					// Sanity check that something crazy hasn't happened
 					throw new errs.InternalValidationError(
@@ -173,6 +180,7 @@ const internalProxyHost = {
 
 				// Before the certificate is created, so a refused request doesn't leave one behind
 				internalHost.assertAdvancedConfigAllowed(access, thisData, row);
+				await assertProxyTarget(access, thisData, row);
 
 				if (createCertificate) {
 					return internalCertificate
@@ -259,6 +267,7 @@ const internalProxyHost = {
 					.where("is_deleted", 0)
 					.andWhere("id", thisData.id)
 					.allowGraph(proxyHostModel.defaultAllowGraph)
+					.withGraphFetched("upstream_service")
 					.first();
 
 				if (access_data.permission_visibility !== "all") {
@@ -440,6 +449,7 @@ const internalProxyHost = {
 			.where("is_deleted", 0)
 			.groupBy("id")
 			.allowGraph(proxyHostModel.defaultAllowGraph)
+			.withGraphFetched("upstream_service")
 			.orderBy(castJsonIfNeed("domain_names"), "ASC");
 
 		if (accessData.permission_visibility !== "all") {

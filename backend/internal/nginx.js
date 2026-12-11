@@ -5,10 +5,12 @@ import { fileURLToPath } from "node:url";
 import _ from "lodash";
 import errs from "../lib/error.js";
 import { assertAccessListRenderable, assertHostRenderable, isTokenSafe, unsafeValueError } from "../lib/nginx-values.js";
+import { getUpstreamName, renderUpstreamService } from "../lib/upstream-service.js";
 import utils from "../lib/utils.js";
 import { debug, nginx as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
 import certificateModel from "../models/certificate.js";
+import UpstreamService from "../models/upstream_service.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -255,6 +257,15 @@ const internalNginx = {
 
 		// Values are written into the config as-is; refuse any that could add directives
 		assertHostRenderable(nice_host_type, host);
+		if (nice_host_type === "proxy_host" && host.enabled && host.upstream_service_id) {
+			const upstream = await UpstreamService.query().findById(host.upstream_service_id);
+			try {
+				renderUpstreamService(upstream);
+				host.upstream_name = getUpstreamName(upstream.id);
+			} catch {
+				throw unsafeValueError(`Proxy Host #${host.id} references an invalid upstream service`);
+			}
+		}
 
 		debug(logger, `Generating ${nice_host_type} Config:`, JSON.stringify(host, null, 2));
 

@@ -13,6 +13,8 @@ import deadHostsRoutes from "./nginx/dead_hosts.js";
 import proxyHostsRoutes from "./nginx/proxy_hosts.js";
 import redirectionHostsRoutes from "./nginx/redirection_hosts.js";
 import streamsRoutes from "./nginx/streams.js";
+import upstreamServicesRoutes from "./nginx/upstream_services.js";
+import npmSyncRoutes from "./npm-sync.js";
 import reportsRoutes from "./reports.js";
 import schemaRoutes from "./schema.js";
 import settingsRoutes from "./settings.js";
@@ -33,7 +35,8 @@ router.use(logRequest);
  * GET /api
  */
 router.get("/", async (_, res /*, next*/) => {
-	const version = pjson.version.split("-").shift().split(".");
+	const buildVersion = process.env.NPM_BUILD_VERSION?.match(/^v?(\d+\.\d+\.\d+)(?:[-+]|$)/)?.[1];
+	const version = (buildVersion || pjson.version).split("-").shift().split(".");
 	const setup = await isSetup();
 
 	res.status(200).send({
@@ -54,8 +57,10 @@ router.use("/audit-log", auditLogRoutes);
 router.use("/logs", logsRoutes);
 router.use("/reports", reportsRoutes);
 router.use("/settings", settingsRoutes);
+router.use("/npm-sync", npmSyncRoutes);
 router.use("/version", versionRoutes);
 router.use("/nginx/proxy-hosts", proxyHostsRoutes);
+router.use("/nginx/upstream-services", upstreamServicesRoutes);
 router.use("/nginx/redirection-hosts", redirectionHostsRoutes);
 router.use("/nginx/dead-hosts", deadHostsRoutes);
 router.use("/nginx/streams", streamsRoutes);

@@ -51,6 +51,11 @@ const menuItems: MenuItem[] = [
 				permission: VIEW,
 			},
 			{
+				to: "/nginx/upstreams",
+				label: "upstream-services",
+				permissionSection: ADMIN,
+			},
+			{
 				to: "/nginx/redirection",
 				label: "redirection-hosts",
 				permissionSection: REDIRECTION_HOSTS,

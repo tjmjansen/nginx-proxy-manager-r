@@ -1,0 +1,87 @@
+diff --git a/internal/sync/hosts.go b/internal/sync/hosts.go
+--- a/internal/sync/hosts.go
++++ b/internal/sync/hosts.go
+@@ -40,6 +40,7 @@ var ProxyHostSpec = HostSpec{
+ 	Fields: []string{
+ 		"domain_names", "forward_scheme", "forward_host", "forward_port", "certificate_id",
++		"upstream_service_id",
+ 		"ssl_forced", "hsts_enabled", "hsts_subdomains", "trust_forwarded_proto", "http2_support",
+ 		"block_exploits", "caching_enabled", "allow_websocket_upgrade", "access_list_id",
+ 		"advanced_config", "enabled", "meta", "locations",
+@@ -200,6 +201,7 @@ type HostEnv struct {
+ 	// AccessListProblem explains why a master access list is not synced,
+ 	// by master ID; DefaultAccessListProblem is used for IDs not listed.
+ 	AccessListProblem        map[int]string
++	Upstreams                map[string]bool
+ 	DefaultAccessListProblem string
+ 	Excluder                 Excluder
+ }
+@@ -324,6 +326,13 @@ func desiredPayload(spec *HostSpec, m npm.Host, env HostEnv) (payload map[string]
+ 	payload = pick(spec, m.Fields)
+ 
++	if id, _ := payload["upstream_service_id"].(string); id != "" {
++		if !env.Upstreams[id] {
++			return nil, "", "upstream service unavailable on the backup: " + id
++		}
++	}
++
+ 	if _, ok := payload["access_list_id"]; ok {
+ 		id := npm.IntField(payload, "access_list_id")
+diff --git a/internal/sync/sync.go b/internal/sync/sync.go
+--- a/internal/sync/sync.go
++++ b/internal/sync/sync.go
+@@ -48,6 +48,7 @@ type masterState struct {
+ 	client       *npm.Client
+ 	certs        []npm.Certificate
+ 	hosts        map[*HostSpec][]npm.Host
++	upstreams    []npm.UpstreamService
+ 	accessLists  []npm.AccessList
+ 	alRead       bool
+ }
+@@ -143,6 +144,11 @@ func (s *Syncer) readMaster(ctx context.Context) (*masterState, error) {
+ 		}
+ 		ms.hosts[spec] = hosts
+ 	}
++	if syncUpstreamsEnabled() {
++		if ms.upstreams, err = c.UpstreamServices(ctx); err != nil {
++			return ms, fmt.Errorf("reading upstream services: %w", err)
++		}
++	}
+ 	for i := range s.cfg.Backups {
+ 		if s.cfg.FeatureEnabled(i, config.FeatureAccessLists) {
+@@ -322,7 +328,14 @@ func (r *backupRun) sync(ctx context.Context) error {
+ 	}
+ 
++	upstreams, err := r.planUpstreams(ctx)
++	if err != nil {
++		return r.abort("%v", err)
++	}
++	env.Upstreams = upstreams.desired
++
+ 	// Safety checks, before anything is written.
+ 	prePlan := map[*HostSpec][]HostAction{}
+-	deletes := 0
++	deletes := len(upstreams.remove)
+ 	for _, spec := range hostSpecs {
+ 		if !r.hostsOn[spec] {
+@@ -368,6 +381,10 @@ func (r *backupRun) sync(ctx context.Context) error {
+ 		}
+ 	}
+ 
++	if err := r.applyUpstreams(ctx, upstreams, env.Upstreams); err != nil {
++		return r.abort("%v", err)
++	}
++
+ 	// Hosts: delete, update, create, each across all host types.
+ 	plans := map[*HostSpec][]HostAction{}
+ 	for _, spec := range hostSpecs {
+@@ -391,6 +408,9 @@ func (r *backupRun) sync(ctx context.Context) error {
+ 
+ 	// Reload nginx for refreshed certificates, then
+ 	// clean up. Both need the backup's hosts as they are now.
++	if err := r.cleanupUpstreams(ctx, upstreams); err != nil {
++		return r.abort("%v", err)
++	}
+ 	if r.dry {
+ 		r.dryCleanup(certPlan, alPlan)
+ 		return nil

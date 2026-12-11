@@ -1,0 +1,18 @@
+services:
+  primary:
+    image: ${NPM_IMAGE:-npm-local:upstreams}
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      NPM_SYNC_ENABLED: "false"
+    ports:
+      - "${PRIMARY_HTTP_PORT:-80}:80"
+      - "${PRIMARY_ADMIN_BIND_IP:-127.0.0.1}:${PRIMARY_ADMIN_PORT:-81}:81"
+      - "${PRIMARY_HTTPS_PORT:-443}:443"
+    volumes:
+      - primary-data:/data
+      - primary-letsencrypt:/etc/letsencrypt
+
+volumes:
+  primary-data:
+  primary-letsencrypt:

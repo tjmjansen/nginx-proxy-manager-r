@@ -70,6 +70,12 @@
 		}
 	],
 	"paths": {
+		"/npm-sync": {
+			"get": { "$ref": "./paths/npm-sync/get.json" }
+		},
+		"/npm-sync/run": {
+			"post": { "$ref": "./paths/npm-sync/run.json" }
+		},
 		"/": {
 			"get": {
 				"$ref": "./paths/get.json"
@@ -167,6 +173,12 @@
 			"post": {
 				"$ref": "./paths/nginx/proxy-hosts/post.json"
 			}
+		},
+		"/nginx/upstream-services": {
+			"$ref": "./paths/nginx/upstream-services/collection.json"
+		},
+		"/nginx/upstream-services/{serviceID}": {
+			"$ref": "./paths/nginx/upstream-services/item.json"
 		},
 		"/nginx/proxy-hosts/{hostID}": {
 			"get": {

@@ -137,6 +137,8 @@ export interface ProxyLocation {
 }
 
 export interface ProxyHost {
+	upstreamServiceId?: string | null;
+	upstreamService?: { id: string; name: string } | null;
 	id: number;
 	createdOn: string;
 	modifiedOn: string;
