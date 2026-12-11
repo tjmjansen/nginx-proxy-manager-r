@@ -587,6 +587,45 @@
 	"notification.success": {
 		"defaultMessage": "Thành công"
 	},
+	"npm-sync": {
+		"defaultMessage": "Đồng bộ hóa NPM"
+	},
+	"npm-sync.backup": {
+		"defaultMessage": "Bản sao"
+	},
+	"npm-sync.disabled": {
+		"defaultMessage": "Tính năng đồng bộ hóa NPM đã tắt trên phiên bản này."
+	},
+	"npm-sync.dry-run": {
+		"defaultMessage": "Chế độ chạy thử đã bật. Cấu hình bản sao sẽ được giữ nguyên."
+	},
+	"npm-sync.failed": {
+		"defaultMessage": "Đã hoàn tất nhưng có lỗi"
+	},
+	"npm-sync.last-run": {
+		"defaultMessage": "Lần chạy gần nhất: {date}"
+	},
+	"npm-sync.master": {
+		"defaultMessage": "Phiên bản chính"
+	},
+	"npm-sync.open-dashboard": {
+		"defaultMessage": "Mở bảng điều khiển đồng bộ hóa NPM"
+	},
+	"npm-sync.reachable": {
+		"defaultMessage": "Dịch vụ đồng bộ hóa NPM đã kết nối."
+	},
+	"npm-sync.run": {
+		"defaultMessage": "Đồng bộ ngay"
+	},
+	"npm-sync.running": {
+		"defaultMessage": "Đang đồng bộ hóa"
+	},
+	"npm-sync.succeeded": {
+		"defaultMessage": "Thành công"
+	},
+	"npm-sync.unavailable": {
+		"defaultMessage": "NPM không thể kết nối với dịch vụ đồng bộ hóa."
+	},
 	"object.actions-title": {
 		"defaultMessage": "{object} #{id}"
 	},
@@ -799,6 +838,57 @@
 	},
 	"update-available": {
 		"defaultMessage": "Đã có bản cập nhật: {latestVersion}"
+	},
+	"upstream-services": {
+		"defaultMessage": "Dịch vụ upstream"
+	},
+	"upstream.add": {
+		"defaultMessage": "Thêm dịch vụ upstream"
+	},
+	"upstream.add-server": {
+		"defaultMessage": "Thêm máy chủ"
+	},
+	"upstream.address": {
+		"defaultMessage": "Tên máy chủ hoặc địa chỉ IP"
+	},
+	"upstream.backup": {
+		"defaultMessage": "Máy chủ dự phòng"
+	},
+	"upstream.connect-timeout": {
+		"defaultMessage": "Thời gian chờ kết nối (giây)"
+	},
+	"upstream.delete-confirm": {
+		"defaultMessage": "Xóa dịch vụ upstream {name}?"
+	},
+	"upstream.empty": {
+		"defaultMessage": "Chưa cấu hình dịch vụ upstream nào."
+	},
+	"upstream.fail-timeout": {
+		"defaultMessage": "Thời gian chờ khi gặp lỗi (giây)"
+	},
+	"upstream.max-fails": {
+		"defaultMessage": "Số lần lỗi tối đa"
+	},
+	"upstream.retry-error": {
+		"defaultMessage": "Lỗi kết nối"
+	},
+	"upstream.retry-on": {
+		"defaultMessage": "Thử máy chủ tiếp theo khi"
+	},
+	"upstream.retry-timeout": {
+		"defaultMessage": "Hết thời gian chờ"
+	},
+	"upstream.servers": {
+		"defaultMessage": "Máy chủ"
+	},
+	"upstream.single-backend": {
+		"defaultMessage": "Một máy chủ đích"
+	},
+	"upstream.target": {
+		"defaultMessage": "Đích của proxy"
+	},
+	"upstream.zone": {
+		"defaultMessage": "Bộ nhớ dùng chung (KB)"
 	},
 	"user": {
 		"defaultMessage": "Người dùng"

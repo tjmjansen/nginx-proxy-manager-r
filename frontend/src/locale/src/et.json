@@ -587,6 +587,45 @@
 	"notification.success": {
 		"defaultMessage": "Korras"
 	},
+	"npm-sync": {
+		"defaultMessage": "NPM-i sünkroonimine"
+	},
+	"npm-sync.backup": {
+		"defaultMessage": "Replika"
+	},
+	"npm-sync.disabled": {
+		"defaultMessage": "NPM-i sünkroonimine on selles eksemplaris välja lülitatud."
+	},
+	"npm-sync.dry-run": {
+		"defaultMessage": "Proovikäivitus on sisse lülitatud. Replika seadistus jääb samaks."
+	},
+	"npm-sync.failed": {
+		"defaultMessage": "Lõpetatud vigadega"
+	},
+	"npm-sync.last-run": {
+		"defaultMessage": "Viimane käivitus: {date}"
+	},
+	"npm-sync.master": {
+		"defaultMessage": "Põhieksemplar"
+	},
+	"npm-sync.open-dashboard": {
+		"defaultMessage": "Ava NPM-i sünkroonimise töölaud"
+	},
+	"npm-sync.reachable": {
+		"defaultMessage": "NPM-i sünkroonimisteenus on ühendatud."
+	},
+	"npm-sync.run": {
+		"defaultMessage": "Sünkrooni kohe"
+	},
+	"npm-sync.running": {
+		"defaultMessage": "Sünkroonimine on pooleli"
+	},
+	"npm-sync.succeeded": {
+		"defaultMessage": "Õnnestus"
+	},
+	"npm-sync.unavailable": {
+		"defaultMessage": "NPM ei saanud sünkroonimisteenusega ühendust."
+	},
 	"object.actions-title": {
 		"defaultMessage": "{object} #{id}"
 	},
@@ -799,6 +838,57 @@
 	},
 	"update-available": {
 		"defaultMessage": "Uuendus saadaval: {latestVersion}"
+	},
+	"upstream-services": {
+		"defaultMessage": "Tagaserverite teenused"
+	},
+	"upstream.add": {
+		"defaultMessage": "Lisa tagaserverite teenus"
+	},
+	"upstream.add-server": {
+		"defaultMessage": "Lisa server"
+	},
+	"upstream.address": {
+		"defaultMessage": "Hostinimi või IP-aadress"
+	},
+	"upstream.backup": {
+		"defaultMessage": "Varuserver"
+	},
+	"upstream.connect-timeout": {
+		"defaultMessage": "Ühenduse ajalõpp (s)"
+	},
+	"upstream.delete-confirm": {
+		"defaultMessage": "Kas kustutada tagaserverite teenus {name}?"
+	},
+	"upstream.empty": {
+		"defaultMessage": "Ühtegi tagaserverite teenust pole seadistatud."
+	},
+	"upstream.fail-timeout": {
+		"defaultMessage": "Tõrke ajalõpp (s)"
+	},
+	"upstream.max-fails": {
+		"defaultMessage": "Suurim tõrgete arv"
+	},
+	"upstream.retry-error": {
+		"defaultMessage": "Ühenduse tõrge"
+	},
+	"upstream.retry-on": {
+		"defaultMessage": "Proovi järgmist serverit järgmistel juhtudel"
+	},
+	"upstream.retry-timeout": {
+		"defaultMessage": "Ajalõpp"
+	},
+	"upstream.servers": {
+		"defaultMessage": "Serverid"
+	},
+	"upstream.single-backend": {
+		"defaultMessage": "Üks tagaserver"
+	},
+	"upstream.target": {
+		"defaultMessage": "Puhverserveri sihtkoht"
+	},
+	"upstream.zone": {
+		"defaultMessage": "Ühismälu (KB)"
 	},
 	"user": {
 		"defaultMessage": "Kasutaja"
