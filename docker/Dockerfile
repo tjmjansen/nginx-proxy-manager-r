@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # This is a Dockerfile intended to be built using `docker buildx`
 # for multi-arch support. Building with `docker build` may have unexpected results.
 
@@ -13,6 +14,18 @@ RUN yarn locale-compile && yarn build && test -f dist/index.html
 
 FROM frontend-build AS frontend-test
 RUN yarn lint && yarn vitest run --no-color
+
+FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS npm-sync-build
+WORKDIR /src
+ADD https://github.com/ToYoNiX/nginx-proxy-manager-sync.git#7ef59fdc8039beca047fa8c759295df3b00dfc2c /src/
+COPY docker/npm-sync/upstream-services.patch /tmp/upstream-services.patch
+RUN git apply --recount /tmp/upstream-services.patch
+COPY docker/npm-sync/upstream_client.go internal/npm/upstream_service.go
+COPY docker/npm-sync/upstream_sync.go docker/npm-sync/upstream_sync_test.go internal/sync/
+RUN go test ./...
+ARG TARGETOS
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -trimpath -o /npm-sync ./cmd/npm-sync
 
 FROM nginxproxymanager/testca AS testca
 FROM $BASE_IMAGE
@@ -50,6 +63,11 @@ EXPOSE 80 81 443
 COPY backend       /app
 COPY --from=frontend-build /app/frontend/dist/ /app/frontend/
 COPY docker/rootfs /
+COPY --from=npm-sync-build /npm-sync /usr/local/bin/npm-sync
+COPY --from=npm-sync-build /src/LICENSE /usr/share/doc/npm-sync/LICENSE
+COPY docker/npm-sync/service/ /etc/s6-overlay/s6-rc.d/npm-sync/
+RUN chmod 755 /etc/s6-overlay/s6-rc.d/npm-sync/run \
+	&& touch /etc/s6-overlay/s6-rc.d/user/contents.d/npm-sync
 
 # Copy test CA cert for use in container and add to trusted certs from a self-signed CA
 COPY --from=testca /home/step/certs/root_ca.crt /etc/ssl/certs/NginxProxyManager.crt

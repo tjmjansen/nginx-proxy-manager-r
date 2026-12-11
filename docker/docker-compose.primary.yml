@@ -1,6 +1,6 @@
 services:
   primary:
-    image: ${NPM_IMAGE:-npm-local:upstreams}
+    image: ${NPM_IMAGE:-tjmjansen/nginx-proxy-manager-r:latest}
     restart: unless-stopped
     environment:
       TZ: ${TZ:-Europe/Amsterdam}

@@ -33,7 +33,7 @@ Run `docker compose up -d`, then open the admin interface on port `81`. Use a sp
 ## Fork features
 
 - **Upstream Services.** Configure multiple servers, optional backup servers, timeouts, and retry conditions under **Hosts → Upstream Services**. Select the service as the default destination of a Proxy Host.
-- **NPM Sync.** The replica pulls configuration from the primary using the [ToYoNiX worker](https://github.com/ToYoNiX/nginx-proxy-manager-sync), with this fork's support for syncing upstream services before the hosts that use them. The integration on the replica is available under **Settings → NPM Sync**.
+- **NPM Sync.** The fork image includes the [ToYoNiX worker](https://github.com/ToYoNiX/nginx-proxy-manager-sync). On the replica, it pulls configuration from the primary and syncs upstream services before dependent hosts. Use **Settings → NPM Sync** to view and start runs.
 - **Separate VMs.** Use the [primary Compose example](docker/docker-compose.primary.yml) on VM 1 and the [replica Compose example](docker/docker-compose.replica.yml) on VM 2. Set `NPM_IMAGE` to the same fork release tag on both VMs and point the replica worker at VM 1 using `NPM_SYNC_PRIMARY_URL`. `NPM_SYNC_ENABLED` controls the NPM integration. The [replica setup guide](docker/replica.md) covers the worker, accounts, and trial runs.
 
 ## Building and releasing the fork

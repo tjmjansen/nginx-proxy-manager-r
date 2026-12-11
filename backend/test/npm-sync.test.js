@@ -21,7 +21,7 @@ test("enabling NPM Sync makes the configured endpoints available to the integrat
 	});
 	assert.deepEqual(getNpmSyncConfig({ NPM_SYNC_ENABLED: "true" }), {
 		enabled: true,
-		workerUrl: null,
+		workerUrl: new URL("http://127.0.0.1:8080"),
 		dashboard: null,
 	});
 });

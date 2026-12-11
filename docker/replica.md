@@ -1,7 +1,8 @@
 # NPM Sync on two VMs
 
-Each VM runs its own Compose project and stores its data in local volumes. Use the same NPM image built from
-this checkout on both VMs. Build it on each VM or distribute the image and set `NPM_IMAGE` to its tag.
+Each VM runs one NPM container and stores its data in local volumes. Set `NPM_IMAGE` to the same fork release tag
+on both VMs. The image includes the ToYoNiX worker, so Komodo only needs the Compose file and environment variables
+to deploy the stack.
 
 To build the image from the repository root, use the version from `.version` so the worker can identify
 supported certificate APIs.
@@ -24,7 +25,7 @@ Complete NPM setup and create an account for the worker. NPM Sync is disabled on
 
 ## Replica VM
 
-Start NPM on the replica before starting the worker.
+Start NPM on the replica with `NPM_SYNC_ENABLED=false` for the initial setup.
 
 ```sh
 docker compose -f docker/docker-compose.replica.yml up -d replica
@@ -40,25 +41,23 @@ environment.
 | `NPM_SYNC_PRIMARY_URL` | Admin URL of the primary VM as reached from the replica's worker, such as `http://192.0.2.10:81` |
 | `NPM_SYNC_PRIMARY_USERNAME`, `NPM_SYNC_PRIMARY_PASSWORD` | Account on the primary |
 | `NPM_SYNC_REPLICA_USERNAME`, `NPM_SYNC_REPLICA_PASSWORD` | Account on the replica |
-| `NPM_SYNC_WEB_PASSWORD` | Password for the worker dashboard and its status API |
-| `NPM_SYNC_ENABLED` | Enables the NPM integration. Defaults to `true` in the replica example and to off in NPM itself |
-| `NPM_SYNC_DASHBOARD_URL` | Optional URL for opening the worker dashboard from a browser |
+| `NPM_SYNC_WEB_PASSWORD` | Required password for the worker's HTTP API. The NPM backend uses it to read status and start runs |
+| `NPM_SYNC_ENABLED` | Starts the embedded worker and enables the integration page. Defaults to `true` in the replica example and to off in NPM itself |
 | `NPM_SYNC_DRY_RUN` | Defaults to `true`. Set to `false` after reviewing the trial run |
 
-```sh
-docker compose -f docker/docker-compose.replica.yml --profile sync up -d --build
-```
-
-Use **Settings → NPM Sync** on the replica to check the last run, start a run, or open the worker dashboard.
-The Compose build pins the ToYoNiX source and applies the upstream-service changes from `docker/npm-sync`.
-Start with the dry run to review the intended changes before enabling writes.
-
-Set `NPM_SYNC_ENABLED=false` and recreate the replica container to disable the NPM integration. The worker's
-schedule is independent. To stop scheduled syncs as well, run this on the replica VM.
+Set `NPM_SYNC_ENABLED=true` and redeploy the replica in Komodo. With Docker Compose, use:
 
 ```sh
-docker compose -f docker/docker-compose.replica.yml --profile sync stop npm-sync
+docker compose -f docker/docker-compose.replica.yml pull replica
+docker compose -f docker/docker-compose.replica.yml up -d replica
 ```
+
+For an existing deployment, stop the old `npm-sync` container before enabling the embedded worker. Reuse the
+replica's data and certificate volumes. The worker connects to the replica through its local admin API.
+Use **Settings → NPM Sync** to view the result of a trial run or start a run. In Komodo, worker logs appear in
+the replica container's logs.
+
+Set `NPM_SYNC_ENABLED=false` and redeploy the replica to stop the worker and disable the integration.
 
 ToYoNiX can copy Let's Encrypt certificates. For uploaded custom certificates, NPM versions newer than 2.16.0
 withhold private keys from the API. Review the worker's certificate results before depending on HTTPS on the replica.

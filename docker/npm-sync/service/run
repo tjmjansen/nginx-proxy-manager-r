@@ -1,0 +1,42 @@
+#!/command/with-contenv bash
+# shellcheck shell=bash
+
+set -e -o pipefail
+
+. /usr/bin/common.sh
+
+if ! [[ "${NPM_SYNC_ENABLED,,}" =~ ^[[:space:]]*(1|true|yes|on)[[:space:]]*$ ]]; then
+	exec sleep infinity
+fi
+
+if [[ -z "${NPM_SYNC_PRIMARY_URL:-}" || -z "${NPM_SYNC_PRIMARY_USERNAME:-}" ||
+	-z "${NPM_SYNC_PRIMARY_PASSWORD:-}" || -z "${NPM_SYNC_REPLICA_USERNAME:-}" ||
+	-z "${NPM_SYNC_REPLICA_PASSWORD:-}" || -z "${NPM_SYNC_WEB_PASSWORD:-}" ]]; then
+	log_info 'NPM Sync is enabled but needs the primary URL, both NPM accounts and a web password.'
+	exec sleep infinity
+fi
+
+admin_port="${NPM_ADMIN_PORT:-81}"
+if ! [[ "$admin_port" =~ ^[0-9]+$ ]]; then
+	admin_port=81
+fi
+
+export MASTER_URL="$NPM_SYNC_PRIMARY_URL"
+export MASTER_USERNAME="$NPM_SYNC_PRIMARY_USERNAME"
+export MASTER_PASSWORD="$NPM_SYNC_PRIMARY_PASSWORD"
+export BACKUP1_URL="http://127.0.0.1:$admin_port"
+export BACKUP1_USERNAME="$NPM_SYNC_REPLICA_USERNAME"
+export BACKUP1_PASSWORD="$NPM_SYNC_REPLICA_PASSWORD"
+export WEB_PORT=8080
+export WEB_USERNAME="${NPM_SYNC_WEB_USERNAME:-admin}"
+export WEB_PASSWORD="$NPM_SYNC_WEB_PASSWORD"
+export DRY_RUN="${NPM_SYNC_DRY_RUN:-true}"
+export NPM_SYNC_UPSTREAM_SERVICES=true
+
+log_info 'NPM Sync is waiting for the local NPM setup ...'
+until curl --fail --silent --noproxy '*' --max-time 2 "$BACKUP1_URL/api/" | jq -e '.setup == true' >/dev/null; do
+	sleep 2
+done
+
+log_info 'Starting NPM Sync ...'
+exec s6-setuidgid "$PUID:$PGID" /usr/local/bin/npm-sync
