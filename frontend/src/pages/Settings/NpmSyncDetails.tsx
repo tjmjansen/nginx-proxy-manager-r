@@ -127,9 +127,9 @@ export function NpmSyncLogs() {
 	return (
 		<>
 			<div className="d-flex align-items-center gap-2 mb-3">
-				<label htmlFor="npm-sync-log-level"><T id="logs.level" /></label>
+				<span id="npm-sync-log-level-label"><T id="logs.level" /></span>
 				<select
-					id="npm-sync-log-level"
+					aria-labelledby="npm-sync-log-level-label"
 					className="form-select w-auto"
 					value={level}
 					onChange={(event) => setLevel(event.target.value)}
