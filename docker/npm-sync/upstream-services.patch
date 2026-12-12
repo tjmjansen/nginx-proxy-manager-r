@@ -1,3 +1,17 @@
+diff --git a/internal/npm/client_test.go b/internal/npm/client_test.go
+--- a/internal/npm/client_test.go
++++ b/internal/npm/client_test.go
+@@ -36,7 +36,9 @@ func TestVersion(t *testing.T) {
+ 	if v != (npm.Version{Major: 2, Minor: 16}) {
+ 		t.Fatalf("version = %v", v)
+ 	}
+-	if !(npm.Version{Major: 2, Minor: 9, Revision: 8}).Less(npm.MinCertificateVersion) || npm.MinCertificateVersion.Less(npm.Version{Major: 2, Minor: 9, Revision: 9}) {
++	minimum := npm.Version{Major: 1}
++	older := npm.Version{Minor: 9, Revision: 9}
++	if npm.MinCertificateVersion != minimum || !older.Less(minimum) || minimum.Less(older) || minimum.Less(minimum) {
+ 		t.Fatal("version comparison is wrong")
+ 	}
+ }
 diff --git a/internal/npm/types.go b/internal/npm/types.go
 --- a/internal/npm/types.go
 +++ b/internal/npm/types.go
