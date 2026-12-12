@@ -1,3 +1,16 @@
+diff --git a/internal/npm/types.go b/internal/npm/types.go
+--- a/internal/npm/types.go
++++ b/internal/npm/types.go
+@@ -29,7 +29,6 @@
+ }
+ 
+-// MinCertificateVersion is the first NPM release with the certificate
+-// download endpoint.
+-var MinCertificateVersion = Version{Major: 2, Minor: 9, Revision: 9}
++// MinCertificateVersion is the minimum reported version accepted by this build.
++var MinCertificateVersion = Version{Major: 1, Minor: 0, Revision: 0}
+ 
+ // Certificate providers.
 diff --git a/internal/sync/hosts.go b/internal/sync/hosts.go
 --- a/internal/sync/hosts.go
 +++ b/internal/sync/hosts.go
@@ -85,3 +98,13 @@ diff --git a/internal/sync/sync.go b/internal/sync/sync.go
  	if r.dry {
  		r.dryCleanup(certPlan, alPlan)
  		return nil
+diff --git a/internal/sync/sync_test.go b/internal/sync/sync_test.go
+--- a/internal/sync/sync_test.go
++++ b/internal/sync/sync_test.go
+@@ -374,5 +374,5 @@ func TestRunOldBackupRefusesCertificates(t *testing.T) {
+ 	e := newEnv(t)
+-	e.backup.Version = [3]int{2, 9, 8}
++	e.backup.Version = [3]int{0, 9, 9}
+ 	cert := e.master.AddLetsEncrypt([]string{"example.com"}, days(60))
+ 	e.master.AddHost(proxyPath, map[string]any{"domain_names": []string{"a.example.com"}, "certificate_id": cert})
+ 	res := e.run()

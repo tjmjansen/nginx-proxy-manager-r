@@ -590,8 +590,14 @@
 	"npm-sync": {
 		"defaultMessage": "Sincronização do NPM"
 	},
+	"npm-sync.all-actions": {
+		"defaultMessage": "Todas as ações"
+	},
 	"npm-sync.backup": {
 		"defaultMessage": "Réplica"
+	},
+	"npm-sync.clear-logs-confirm": {
+		"defaultMessage": "Limpar os registros da sincronização do NPM?"
 	},
 	"npm-sync.disabled": {
 		"defaultMessage": "A sincronização do NPM está desativada nesta instância."
@@ -602,11 +608,26 @@
 	"npm-sync.failed": {
 		"defaultMessage": "Concluída com erros"
 	},
+	"npm-sync.last-copied": {
+		"defaultMessage": "Última cópia"
+	},
 	"npm-sync.last-run": {
 		"defaultMessage": "Última execução: {date}"
 	},
+	"npm-sync.log-time": {
+		"defaultMessage": "Horário"
+	},
 	"npm-sync.master": {
 		"defaultMessage": "Instância principal"
+	},
+	"npm-sync.object-type": {
+		"defaultMessage": "Tipo de objeto"
+	},
+	"npm-sync.objects": {
+		"defaultMessage": "Objetos"
+	},
+	"npm-sync.objects-empty": {
+		"defaultMessage": "Nenhum objeto da sincronização corresponde ao filtro."
 	},
 	"npm-sync.open-dashboard": {
 		"defaultMessage": "Abrir painel de sincronização do NPM"
@@ -619,6 +640,12 @@
 	},
 	"npm-sync.running": {
 		"defaultMessage": "Sincronização em andamento"
+	},
+	"npm-sync.search-objects": {
+		"defaultMessage": "Pesquisar objetos"
+	},
+	"npm-sync.simulated": {
+		"defaultMessage": "Simulação"
 	},
 	"npm-sync.succeeded": {
 		"defaultMessage": "Concluída com sucesso"

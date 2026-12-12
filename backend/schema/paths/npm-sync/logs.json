@@ -1,0 +1,41 @@
+{
+	"operationId": "getNpmSyncLogs",
+	"summary": "Read the worker's buffered logs",
+	"security": [{ "bearerAuth": [] }],
+	"parameters": [
+		{
+			"in": "query",
+			"name": "level",
+			"schema": { "type": "string", "enum": ["debug", "info", "warn", "error"], "default": "info" }
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "Buffered logs at the requested level or above",
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"required": ["entries"],
+						"properties": {
+							"entries": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": ["time", "level", "line"],
+									"properties": {
+										"time": { "type": "string" },
+										"level": { "type": "string" },
+										"line": { "type": "string" }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"400": { "description": "Invalid log level" },
+		"503": { "description": "The worker is disabled or unavailable" }
+	}
+}

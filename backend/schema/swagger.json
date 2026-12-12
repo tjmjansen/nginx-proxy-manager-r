@@ -76,6 +76,12 @@
 		"/npm-sync/run": {
 			"post": { "$ref": "./paths/npm-sync/run.json" }
 		},
+		"/npm-sync/logs": {
+			"get": { "$ref": "./paths/npm-sync/logs.json" }
+		},
+		"/npm-sync/logs/clear": {
+			"post": { "$ref": "./paths/npm-sync/clear-logs.json" }
+		},
 		"/": {
 			"get": {
 				"$ref": "./paths/get.json"

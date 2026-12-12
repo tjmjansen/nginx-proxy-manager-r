@@ -54,12 +54,13 @@ docker compose -f docker/docker-compose.replica.yml up -d replica
 
 For an existing deployment, stop the old `npm-sync` container before enabling the embedded worker. Reuse the
 replica's data and certificate volumes. The worker connects to the replica through its local admin API.
-Use **Settings → NPM Sync** to view the result of a trial run or start a run. In Komodo, worker logs appear in
-the replica container's logs.
+Use **Settings → NPM Sync** to start a run from **Dashboard**, filter the last run's results in **Objects**,
+or read the worker's buffered **Logs**. In Komodo, worker logs also appear in the replica container's logs.
 
 Set `NPM_SYNC_ENABLED=false` and redeploy the replica to stop the worker and disable the integration.
 
-ToYoNiX can copy Let's Encrypt certificates. For uploaded custom certificates, NPM versions newer than 2.16.0
+The worker accepts NPM instances that report version `1.0.0` or later for certificate sync. Both sides still
+need the certificate API endpoints used by the worker. For uploaded custom certificates, NPM versions newer than 2.16.0
 withhold private keys from the API. Review the worker's certificate results before depending on HTTPS on the replica.
 
 ## Upstream synchronization

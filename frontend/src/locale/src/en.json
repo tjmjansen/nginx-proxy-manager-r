@@ -572,8 +572,14 @@
 	"npm-sync": {
 		"defaultMessage": "NPM Sync"
 	},
+	"npm-sync.all-actions": {
+		"defaultMessage": "All actions"
+	},
 	"npm-sync.backup": {
 		"defaultMessage": "Replica"
+	},
+	"npm-sync.clear-logs-confirm": {
+		"defaultMessage": "Clear the NPM Sync log buffer?"
 	},
 	"npm-sync.disabled": {
 		"defaultMessage": "NPM Sync is disabled on this instance."
@@ -584,11 +590,26 @@
 	"npm-sync.failed": {
 		"defaultMessage": "Completed with errors"
 	},
+	"npm-sync.last-copied": {
+		"defaultMessage": "Last copied"
+	},
 	"npm-sync.last-run": {
 		"defaultMessage": "Last run: {date}"
 	},
+	"npm-sync.log-time": {
+		"defaultMessage": "Time"
+	},
 	"npm-sync.master": {
 		"defaultMessage": "Primary"
+	},
+	"npm-sync.object-type": {
+		"defaultMessage": "Object type"
+	},
+	"npm-sync.objects": {
+		"defaultMessage": "Objects"
+	},
+	"npm-sync.objects-empty": {
+		"defaultMessage": "No matching sync objects."
 	},
 	"npm-sync.open-dashboard": {
 		"defaultMessage": "Open NPM Sync dashboard"
@@ -601,6 +622,12 @@
 	},
 	"npm-sync.running": {
 		"defaultMessage": "Sync in progress"
+	},
+	"npm-sync.search-objects": {
+		"defaultMessage": "Search objects"
+	},
+	"npm-sync.simulated": {
+		"defaultMessage": "Dry run"
 	},
 	"npm-sync.succeeded": {
 		"defaultMessage": "Successful"

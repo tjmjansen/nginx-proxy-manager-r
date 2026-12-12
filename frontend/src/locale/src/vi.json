@@ -590,8 +590,14 @@
 	"npm-sync": {
 		"defaultMessage": "Đồng bộ hóa NPM"
 	},
+	"npm-sync.all-actions": {
+		"defaultMessage": "Tất cả thao tác"
+	},
 	"npm-sync.backup": {
 		"defaultMessage": "Bản sao"
+	},
+	"npm-sync.clear-logs-confirm": {
+		"defaultMessage": "Xóa bộ đệm nhật ký đồng bộ hóa NPM?"
 	},
 	"npm-sync.disabled": {
 		"defaultMessage": "Tính năng đồng bộ hóa NPM đã tắt trên phiên bản này."
@@ -602,11 +608,26 @@
 	"npm-sync.failed": {
 		"defaultMessage": "Đã hoàn tất nhưng có lỗi"
 	},
+	"npm-sync.last-copied": {
+		"defaultMessage": "Sao chép lần cuối"
+	},
 	"npm-sync.last-run": {
 		"defaultMessage": "Lần chạy gần nhất: {date}"
 	},
+	"npm-sync.log-time": {
+		"defaultMessage": "Thời gian"
+	},
 	"npm-sync.master": {
 		"defaultMessage": "Phiên bản chính"
+	},
+	"npm-sync.object-type": {
+		"defaultMessage": "Loại đối tượng"
+	},
+	"npm-sync.objects": {
+		"defaultMessage": "Đối tượng"
+	},
+	"npm-sync.objects-empty": {
+		"defaultMessage": "Không tìm thấy đối tượng đồng bộ phù hợp."
 	},
 	"npm-sync.open-dashboard": {
 		"defaultMessage": "Mở bảng điều khiển đồng bộ hóa NPM"
@@ -619,6 +640,12 @@
 	},
 	"npm-sync.running": {
 		"defaultMessage": "Đang đồng bộ hóa"
+	},
+	"npm-sync.search-objects": {
+		"defaultMessage": "Tìm kiếm đối tượng"
+	},
+	"npm-sync.simulated": {
+		"defaultMessage": "Chạy thử"
 	},
 	"npm-sync.succeeded": {
 		"defaultMessage": "Thành công"

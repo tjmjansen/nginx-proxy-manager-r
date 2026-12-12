@@ -587,6 +587,33 @@
 	"notification.success": {
 		"defaultMessage": "Succes"
 	},
+	"npm-sync.all-actions": {
+		"defaultMessage": "Alle acties"
+	},
+	"npm-sync.clear-logs-confirm": {
+		"defaultMessage": "De logbuffer van NPM Sync wissen?"
+	},
+	"npm-sync.last-copied": {
+		"defaultMessage": "Laatst gekopieerd"
+	},
+	"npm-sync.log-time": {
+		"defaultMessage": "Tijd"
+	},
+	"npm-sync.object-type": {
+		"defaultMessage": "Objecttype"
+	},
+	"npm-sync.objects": {
+		"defaultMessage": "Objecten"
+	},
+	"npm-sync.objects-empty": {
+		"defaultMessage": "Geen overeenkomende synchronisatieobjecten."
+	},
+	"npm-sync.search-objects": {
+		"defaultMessage": "Objecten zoeken"
+	},
+	"npm-sync.simulated": {
+		"defaultMessage": "Proefrun"
+	},
 	"object.actions-title": {
 		"defaultMessage": "{object} #{id}"
 	},

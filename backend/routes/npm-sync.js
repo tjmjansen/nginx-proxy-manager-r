@@ -38,10 +38,27 @@ router.get("/", async (_, res) => {
 			return res.send({ status: "unavailable", dashboard });
 		}
 		const worker = await response.json();
-		const errors = (worker.lastRun?.backups ?? []).flatMap((backup) =>
-			(backup?.objects ?? [])
-				.filter((item) => item?.action === "error" || item?.failed)
-				.map(({ name, type }) => ({ name: String(name), type: String(type) })),
+		const results = (worker.lastRun?.backups ?? []).flatMap((backup) => {
+			const url = httpUrl(backup?.url);
+			if (!url) {
+				return [];
+			}
+			return [{
+				url: url.origin,
+				objects: (backup.objects ?? []).map((item) => ({
+					name: String(item.name),
+					type: String(item.type),
+					action: String(item.action),
+					message: item.message ?? "",
+					dry_run: item.dryRun === true,
+					failed: item.failed === true,
+					expires_on: item.expiresOn ?? null,
+					last_copied: item.lastCopied ?? null,
+				})),
+			}];
+		});
+		const errors = results.flatMap(({ objects }) =>
+			objects.filter(({ action, failed }) => action === "error" || failed).map(({ name, type }) => ({ name, type })),
 		);
 		return res.send({
 			status: "reachable",
@@ -58,10 +75,51 @@ router.get("/", async (_, res) => {
 				return [{ role: instance.role, url: url.origin, reachable: instance.reachable === true }];
 			}),
 			errors,
+			results,
 		});
 	} catch {
 		return res.send({ status: "unavailable", dashboard });
 	}
+});
+
+router.get("/logs", async (req, res) => {
+	const { enabled, workerUrl } = getNpmSyncConfig();
+	if (!enabled || !workerUrl) {
+		return res.status(503).send({ error: { message: "npm-sync.unavailable" } });
+	}
+	const level = req.query.level ?? "info";
+	if (!["debug", "info", "warn", "error"].includes(level)) {
+		throw new errs.ValidationError("Invalid NPM Sync log level");
+	}
+	try {
+		const response = await workerRequest(workerUrl, `/api/v1/logs?level=${level}`);
+		if (response.ok) {
+			const { entries } = await response.json();
+			return res.send({
+				entries: (entries ?? []).map(({ time, level, line }) => ({ time, level, line })),
+			});
+		}
+		await response.body?.cancel();
+	} catch {
+		// Treat timeouts and connection failures as an unavailable worker.
+	}
+	return res.status(503).send({ error: { message: "npm-sync.unavailable" } });
+});
+
+router.post("/logs/clear", async (_, res) => {
+	const { enabled, workerUrl } = getNpmSyncConfig();
+	if (enabled && workerUrl) {
+		try {
+			const response = await workerRequest(workerUrl, "/api/v1/logs/clear", "POST");
+			await response.body?.cancel();
+			if (response.ok) {
+				return res.send({ cleared: true });
+			}
+		} catch {
+			// Treat timeouts and connection failures as an unavailable worker.
+		}
+	}
+	return res.status(503).send({ error: { message: "npm-sync.unavailable" } });
 });
 
 router.post("/run", async (_, res) => {

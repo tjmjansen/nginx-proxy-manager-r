@@ -29,6 +29,32 @@
 									}
 								}
 							},
+							"results": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": ["url", "objects"],
+									"properties": {
+										"url": { "type": "string" },
+										"objects": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"name": { "type": "string" },
+													"type": { "type": "string" },
+													"action": { "type": "string" },
+													"message": { "type": "string" },
+													"failed": { "type": "boolean" },
+													"dry_run": { "type": "boolean" },
+													"expires_on": { "type": ["string", "null"] },
+													"last_copied": { "type": ["string", "null"] }
+												}
+											}
+										}
+									}
+								}
+							},
 							"errors": {
 								"type": "array",
 								"items": {
