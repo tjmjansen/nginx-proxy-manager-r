@@ -716,6 +716,9 @@
 	"proxy-host": {
 		"defaultMessage": "Proxy Host"
 	},
+	"proxy-host.csp-report-only.description": {
+		"defaultMessage": "Voer het beleid op één regel in. Laat het veld leeg om het uit te schakelen. Gebruik een rapportage-endpoint om meldingen te ontvangen."
+	},
 	"proxy-host.forward-host": {
 		"defaultMessage": "Hostname / IP Doorsturen"
 	},
@@ -799,6 +802,21 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Omleiden"
+	},
+	"settings.server-headers": {
+		"defaultMessage": "Serverheaders"
+	},
+	"settings.server-headers.nosniff": {
+		"defaultMessage": "Voegt nosniff toe zodat browsers het opgegeven bestandstype respecteren."
+	},
+	"settings.server-headers.request-id": {
+		"defaultMessage": "Stuurt het verzoek-ID uit de NPM-proxylog mee in het antwoord."
+	},
+	"settings.server-headers.served-by": {
+		"defaultMessage": "Toont het adres van de backend die het proxyverzoek heeft afgehandeld."
+	},
+	"settings.server-headers.server": {
+		"defaultMessage": "Stuurt de Server-header mee in HTTP-antwoorden."
 	},
 	"setup.preamble": {
 		"defaultMessage": "Begin met het aanmaken van jouw beheerderaccount."

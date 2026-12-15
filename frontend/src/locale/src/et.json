@@ -755,6 +755,9 @@
 	"proxy-host": {
 		"defaultMessage": "Puhverserver"
 	},
+	"proxy-host.csp-report-only.description": {
+		"defaultMessage": "Sisesta reegel ühel real. Keelamiseks jäta väli tühjaks. Rikkumisteadete saamiseks määra aruandluse lõpp-punkt."
+	},
 	"proxy-host.forward-host": {
 		"defaultMessage": "Edastuse hostinimi / IP"
 	},
@@ -838,6 +841,21 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Ümbersuunamine"
+	},
+	"settings.server-headers": {
+		"defaultMessage": "Serveri päised"
+	},
+	"settings.server-headers.nosniff": {
+		"defaultMessage": "Lisab nosniffi, et brauser järgiks määratud sisutüüpi."
+	},
+	"settings.server-headers.request-id": {
+		"defaultMessage": "Lisab vastusele NPM-i puhverserveri logist pärineva päringu ID."
+	},
+	"settings.server-headers.served-by": {
+		"defaultMessage": "Näitab puhverserveri päringut töödelnud taustaserveri aadressi."
+	},
+	"settings.server-headers.server": {
+		"defaultMessage": "Lisab HTTP vastustele päise Server."
 	},
 	"setup.preamble": {
 		"defaultMessage": "Alustuseks loo endale administraatori konto."

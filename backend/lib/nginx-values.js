@@ -32,6 +32,8 @@ export const patterns = {
 	forwardHost: String.raw`^${HOST_CHARS}(?:/${TOKEN_CHAR}*)?$`,
 	// location forward_path, appended straight after the port
 	forwardPath: String.raw`^${TOKEN_CHAR}*$`,
+	// Printable ASCII excluding double quotes, dollar signs and backslashes used by nginx interpolation.
+	cspReportOnly: String.raw`^[\x20-\x21\x23\x25-\x5b\x5d-\x7e]*(?![\s\S])`,
 	// location path: an optional modifier, then one token, either unquoted (a "\" must escape a
 	// visible character, so it can't swallow the space before "{") or double quoted. A modifier
 	// on its own isn't a location.
@@ -112,6 +114,10 @@ export const assertHostRenderable = (hostType, host) => {
 
 	if (hostType === "proxy_host") {
 		check(isTokenSafe(host.forward_host), "forward host", host.forward_host);
+		const policy = host.meta?.csp_report_only;
+		if (policy != null) {
+			check(isValid("cspReportOnly", policy), "Content-Security-Policy-Report-Only", policy);
+		}
 		assertAccessListRenderable(label, host.access_list);
 		for (const loc of host.locations || []) {
 			// The path is several tokens (modifier, then a quoted or unquoted URI): its rule is the

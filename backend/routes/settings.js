@@ -1,6 +1,9 @@
 import express from "express";
+import internalNginx from "../internal/nginx.js";
 import internalSetting from "../internal/setting.js";
+import errs from "../lib/error.js";
 import jwtdecode from "../lib/express/jwt-decode.js";
+import { serverHeaderSettings } from "../lib/server-headers.js";
 import apiValidator from "../lib/validator/api.js";
 import validator from "../lib/validator/index.js";
 import { debug, express as logger } from "../logger.js";
@@ -11,6 +14,30 @@ const router = express.Router({
 	strict: true,
 	mergeParams: true,
 });
+
+const serverHeaders = serverHeaderSettings("/data/nginx/server-headers.conf", internalNginx.reload);
+
+router
+	.route("/server-headers")
+	.options((_, res) => res.sendStatus(204))
+	.all(jwtdecode())
+	.get(async (_, res) => {
+		await res.locals.access.can("settings:get", "server-headers");
+		res.send(await serverHeaders.get());
+	})
+	.put(async (req, res) => {
+		await res.locals.access.can("settings:update", "server-headers");
+		const { server, x_served_by, x_request_id, nosniff } = req.body ?? {};
+		if (
+			typeof server !== "boolean" ||
+			typeof x_served_by !== "boolean" ||
+			(x_request_id !== undefined && typeof x_request_id !== "boolean") ||
+			(nosniff !== undefined && typeof nosniff !== "boolean")
+		) {
+			throw new errs.ValidationError("Server header settings must be booleans");
+		}
+		res.send(await serverHeaders.update({ server, x_served_by, x_request_id, nosniff }));
+	});
 
 /**
  * /api/settings

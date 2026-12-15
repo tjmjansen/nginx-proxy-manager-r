@@ -755,6 +755,9 @@
 	"proxy-host": {
 		"defaultMessage": "Máy chủ proxy"
 	},
+	"proxy-host.csp-report-only.description": {
+		"defaultMessage": "Nhập chính sách trên một dòng. Để trống để tắt. Dùng điểm cuối báo cáo để nhận thông báo vi phạm."
+	},
 	"proxy-host.forward-host": {
 		"defaultMessage": "Hostname / IP đích"
 	},
@@ -838,6 +841,21 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Chuyển hướng"
+	},
+	"settings.server-headers": {
+		"defaultMessage": "Tiêu đề máy chủ"
+	},
+	"settings.server-headers.nosniff": {
+		"defaultMessage": "Thêm nosniff để trình duyệt tuân theo loại nội dung đã khai báo."
+	},
+	"settings.server-headers.request-id": {
+		"defaultMessage": "Thêm mã yêu cầu từ nhật ký proxy NPM vào phản hồi."
+	},
+	"settings.server-headers.served-by": {
+		"defaultMessage": "Hiển thị địa chỉ máy chủ đích đã xử lý yêu cầu proxy."
+	},
+	"settings.server-headers.server": {
+		"defaultMessage": "Thêm tiêu đề Server vào phản hồi HTTP."
 	},
 	"setup.preamble": {
 		"defaultMessage": "Bắt đầu bằng cách tạo tài khoản quản trị viên."

@@ -90,6 +90,12 @@
 		},
 		"meta": {
 			"type": "object",
+			"properties": {
+				"csp_report_only": {
+					"type": "string",
+					"pattern": "^[\\x20-\\x21\\x23\\x25-\\x5b\\x5d-\\x7e]*(?![\\s\\S])"
+				}
+			},
 			"example": {
 				"nginx_online": true,
 				"nginx_err": null

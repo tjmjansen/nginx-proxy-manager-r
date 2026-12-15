@@ -13,7 +13,6 @@ server {
 	}
 
 	location /api/ {
-		add_header            X-Served-By $host;
 		proxy_set_header Host $host;
 		proxy_set_header      X-Forwarded-Scheme $scheme;
 		proxy_set_header      X-Forwarded-Proto  $scheme;

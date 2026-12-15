@@ -128,7 +128,7 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 							trustForwardedProto: data?.trustForwardedProto || false,
 							// Advanced tab
 							advancedConfig: data?.advancedConfig || "",
-							meta: data?.meta || {},
+							meta: { ...data?.meta, cspReportOnly: data?.meta?.cspReportOnly ?? "" },
 						} as any
 					}
 					onSubmit={onSubmit}
@@ -407,6 +407,21 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 													allowNew
 												/>
 												<SSLOptionsFields color="bg-lime" forProxyHost={true} />
+												<div className="mt-3">
+													<label className="form-label" htmlFor="csp-report-only">
+														Content-Security-Policy-Report-Only
+													</label>
+													<Field
+														id="csp-report-only"
+														name="meta.cspReportOnly"
+														className="form-control"
+														aria-describedby="csp-report-only-description"
+														placeholder="default-src 'self'; report-uri /csp-report"
+													/>
+													<div className="form-hint" id="csp-report-only-description">
+														<T id="proxy-host.csp-report-only.description" />
+													</div>
+												</div>
 											</div>
 											{isAdmin && (
 												<div className="tab-pane" id="tab-advanced" role="tabpanel">

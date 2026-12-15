@@ -755,6 +755,9 @@
 	"proxy-host": {
 		"defaultMessage": "Proxy Host"
 	},
+	"proxy-host.csp-report-only.description": {
+		"defaultMessage": "Insira a política em uma única linha. Deixe em branco para desativá-la. Use um endpoint de relatórios para receber avisos de violações."
+	},
 	"proxy-host.forward-host": {
 		"defaultMessage": "Hostname / IP de Destino"
 	},
@@ -838,6 +841,21 @@
 	},
 	"settings.default-site.redirect": {
 		"defaultMessage": "Redirecionar"
+	},
+	"settings.server-headers": {
+		"defaultMessage": "Cabeçalhos do servidor"
+	},
+	"settings.server-headers.nosniff": {
+		"defaultMessage": "Adiciona nosniff para que os navegadores respeitem o tipo de conteúdo declarado."
+	},
+	"settings.server-headers.request-id": {
+		"defaultMessage": "Inclui na resposta o ID da solicitação registrado no log do proxy do NPM."
+	},
+	"settings.server-headers.served-by": {
+		"defaultMessage": "Mostra o endereço do servidor que processou a solicitação do proxy."
+	},
+	"settings.server-headers.server": {
+		"defaultMessage": "Inclui o cabeçalho Server nas respostas HTTP."
 	},
 	"setup.preamble": {
 		"defaultMessage": "Para começar, crie sua conta de administrador."
