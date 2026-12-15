@@ -14,8 +14,10 @@ docker build -f docker/Dockerfile --build-arg BUILD_VERSION="$(cat .version)" -t
 ## Primary VM
 
 Set `PRIMARY_ADMIN_BIND_IP` to the private IP address of the primary VM so the replica can reach its admin API.
-Allow the replica VM to reach that address on port 10443 through your firewall. Set `NPM_ADMIN_TLS_HOST` to
-the hostname or IP address used in `NPM_SYNC_PRIMARY_URL`. You can also use an existing trusted HTTPS endpoint
+Allow the replica VM to reach that address on port 10443 through your firewall. The Compose example includes
+`PRIMARY_ADMIN_BIND_IP` in the generated certificate. If `NPM_SYNC_PRIMARY_URL` uses a different hostname or
+IP address, set `NPM_ADMIN_TLS_HOST` to that value and redeploy the primary. NPM regenerates the certificate
+with the new address while retaining its private key. You can also use an existing trusted HTTPS endpoint
 reachable from the replica's worker.
 
 ```sh
@@ -27,8 +29,9 @@ Complete NPM setup and create an account for the worker. NPM Sync is disabled on
 ## Replica VM
 
 Set `REPLICA_ADMIN_BIND_IP` to the replica's management address, or use a loopback address and access NPM
-through an SSH tunnel. Set `NPM_ADMIN_TLS_HOST` to the hostname or IP address you use to open the replica's
-admin interface. Start NPM on the replica with `NPM_SYNC_ENABLED=false` for the initial setup.
+through an SSH tunnel. The Compose example includes `REPLICA_ADMIN_BIND_IP` in the generated certificate.
+Set `NPM_ADMIN_TLS_HOST` if you open the replica's admin interface using a different hostname or IP address.
+Start NPM on the replica with `NPM_SYNC_ENABLED=false` for the initial setup.
 
 ```sh
 docker compose -f docker/docker-compose.replica.yml up -d replica

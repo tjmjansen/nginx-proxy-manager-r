@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       TZ: ${TZ:-Europe/Amsterdam}
-      NPM_ADMIN_TLS_HOST: "${NPM_ADMIN_TLS_HOST:-}"
+      NPM_ADMIN_TLS_HOST: "${NPM_ADMIN_TLS_HOST:-${PRIMARY_ADMIN_BIND_IP:-}}"
       NPM_SYNC_ENABLED: "false"
       NPM_VRRP_ENABLED: "${NPM_VRRP_ENABLED:-false}"
       NPM_VRRP_BASE_PRIORITY: "${VRRP_PRIORITY:-150}"
