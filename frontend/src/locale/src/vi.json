@@ -605,6 +605,9 @@
 	"npm-sync.clear-logs-confirm": {
 		"defaultMessage": "Xóa bộ đệm nhật ký đồng bộ hóa NPM?"
 	},
+	"npm-sync.cron": {
+		"defaultMessage": "Lịch cron"
+	},
 	"npm-sync.disabled": {
 		"defaultMessage": "Tính năng đồng bộ hóa NPM đã tắt trên phiên bản này."
 	},
@@ -626,6 +629,9 @@
 	"npm-sync.master": {
 		"defaultMessage": "Phiên bản chính"
 	},
+	"npm-sync.next-run": {
+		"defaultMessage": "Lần chạy tự động tiếp theo {date}"
+	},
 	"npm-sync.object-type": {
 		"defaultMessage": "Loại đối tượng"
 	},
@@ -646,6 +652,9 @@
 	},
 	"npm-sync.running": {
 		"defaultMessage": "Đang đồng bộ hóa"
+	},
+	"npm-sync.schedule-disabled": {
+		"defaultMessage": "Đã tắt chạy tự động"
 	},
 	"npm-sync.search-objects": {
 		"defaultMessage": "Tìm kiếm đối tượng"

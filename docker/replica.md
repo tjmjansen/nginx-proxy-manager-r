@@ -49,6 +49,7 @@ an untracked Compose env file or your deployment environment.
 | `NPM_SYNC_REPLICA_USERNAME`, `NPM_SYNC_REPLICA_PASSWORD` | Account on the replica |
 | `NPM_SYNC_WEB_PASSWORD` | Required password for the worker's HTTP API. The NPM backend uses it to read status and start runs |
 | `NPM_SYNC_ENABLED` | Starts the embedded worker and enables the integration page. Defaults to `true` in the replica example and to off in NPM itself |
+| `NPM_SYNC_CRON` | Five-field cron expression in the replica's `TZ`. Defaults to `0 */12 * * *` (midnight and noon). Use `*/15 * * * *` for every 15 minutes or an empty value for manual runs only |
 | `NPM_SYNC_DRY_RUN` | Defaults to `true`. Set to `false` after reviewing the trial run |
 
 For the built-in self-signed HTTPS endpoint, set `NPM_SYNC_PRIMARY_TRUST_ON_FIRST_USE=true` on the replica to
@@ -76,6 +77,7 @@ For an existing deployment, stop the old `npm-sync` container before enabling th
 replica's data and certificate volumes. The worker connects to the replica through its local admin API.
 Open **High Availability → NPM Sync** to start a run from **Dashboard**, filter the last run's results in **Objects**,
 or read the worker's buffered **Logs**. In Komodo, worker logs also appear in the replica container's logs.
+**Dashboard** shows the active cron schedule and the next automatic run.
 
 Set `NPM_SYNC_ENABLED=false` and redeploy the replica to stop the worker and disable the integration.
 

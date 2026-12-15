@@ -12,6 +12,8 @@ type NpmSyncStatus = {
 	dashboard: string | null;
 	running?: boolean;
 	dryRun?: boolean;
+	cron?: string | null;
+	nextRun?: string | null;
 	lastRun?: string | null;
 	lastRunOk?: boolean | null;
 	instances?: { role: "master" | "backup"; url: string; reachable: boolean }[];
@@ -56,6 +58,22 @@ function NpmSyncPage() {
 						{data?.dryRun && (
 							<p>
 								<T id="npm-sync.dry-run" />
+							</p>
+						)}
+						{typeof data?.cron === "string" && (
+							<p>
+								{data.cron ? (
+									<>
+										<T id="npm-sync.cron" /> <code>{data.cron}</code>
+									</>
+								) : (
+									<T id="npm-sync.schedule-disabled" />
+								)}
+							</p>
+						)}
+						{data?.nextRun && (
+							<p>
+								<T id="npm-sync.next-run" data={{ date: formatDateTime(data.nextRun, intl.locale) }} />
 							</p>
 						)}
 						{data?.instances && data.instances.length > 0 && (

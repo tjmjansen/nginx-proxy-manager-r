@@ -27,6 +27,9 @@ export WEB_USERNAME="${NPM_SYNC_WEB_USERNAME:-admin}"
 export WEB_PASSWORD="$NPM_SYNC_WEB_PASSWORD"
 export DRY_RUN="${NPM_SYNC_DRY_RUN:-true}"
 export NPM_SYNC_UPSTREAM_SERVICES=true
+if [[ -v NPM_SYNC_CRON ]]; then
+	export CRON="$NPM_SYNC_CRON"
+fi
 
 if [[ "${NPM_SYNC_PRIMARY_TRUST_ON_FIRST_USE:-}" == true &&
 	-z "${NPM_SYNC_PRIMARY_CA_FILE:-}" && "$MASTER_URL" != https://* ]]; then

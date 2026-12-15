@@ -65,6 +65,8 @@ router.get("/", async (_, res) => {
 			dashboard,
 			running: worker.running === true,
 			dry_run: worker.dryRun === true,
+			cron: typeof worker.cron === "string" ? worker.cron : null,
+			next_run: worker.nextRun ?? null,
 			last_run: worker.lastRun?.started ?? null,
 			last_run_ok: worker.lastRun ? worker.ready === true : null,
 			instances: (worker.instances ?? []).flatMap((instance) => {

@@ -587,6 +587,9 @@
 	"npm-sync.clear-logs-confirm": {
 		"defaultMessage": "Clear the NPM Sync log buffer?"
 	},
+	"npm-sync.cron": {
+		"defaultMessage": "Cron schedule"
+	},
 	"npm-sync.disabled": {
 		"defaultMessage": "NPM Sync is disabled on this instance."
 	},
@@ -611,6 +614,9 @@
 	"npm-sync.object-type": {
 		"defaultMessage": "Object type"
 	},
+	"npm-sync.next-run": {
+		"defaultMessage": "Next automatic run {date}"
+	},
 	"npm-sync.objects": {
 		"defaultMessage": "Objects"
 	},
@@ -634,6 +640,9 @@
 	},
 	"npm-sync.simulated": {
 		"defaultMessage": "Dry run"
+	},
+	"npm-sync.schedule-disabled": {
+		"defaultMessage": "Automatic runs are disabled"
 	},
 	"npm-sync.succeeded": {
 		"defaultMessage": "Successful"

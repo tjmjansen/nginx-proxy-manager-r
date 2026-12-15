@@ -605,6 +605,9 @@
 	"npm-sync.clear-logs-confirm": {
 		"defaultMessage": "Limpar os registros da sincronização do NPM?"
 	},
+	"npm-sync.cron": {
+		"defaultMessage": "Agendamento cron"
+	},
 	"npm-sync.disabled": {
 		"defaultMessage": "A sincronização do NPM está desativada nesta instância."
 	},
@@ -626,6 +629,9 @@
 	"npm-sync.master": {
 		"defaultMessage": "Instância principal"
 	},
+	"npm-sync.next-run": {
+		"defaultMessage": "Próxima execução automática em {date}"
+	},
 	"npm-sync.object-type": {
 		"defaultMessage": "Tipo de objeto"
 	},
@@ -646,6 +652,9 @@
 	},
 	"npm-sync.running": {
 		"defaultMessage": "Sincronização em andamento"
+	},
+	"npm-sync.schedule-disabled": {
+		"defaultMessage": "As execuções automáticas estão desativadas"
 	},
 	"npm-sync.search-objects": {
 		"defaultMessage": "Pesquisar objetos"

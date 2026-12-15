@@ -605,6 +605,9 @@
 	"npm-sync.clear-logs-confirm": {
 		"defaultMessage": "Kas tühjendada NPM-i sünkroonimislogi puhver?"
 	},
+	"npm-sync.cron": {
+		"defaultMessage": "Croni ajakava"
+	},
 	"npm-sync.disabled": {
 		"defaultMessage": "NPM-i sünkroonimine on selles eksemplaris välja lülitatud."
 	},
@@ -626,6 +629,9 @@
 	"npm-sync.master": {
 		"defaultMessage": "Põhieksemplar"
 	},
+	"npm-sync.next-run": {
+		"defaultMessage": "Järgmine automaatne käivitus {date}"
+	},
 	"npm-sync.object-type": {
 		"defaultMessage": "Objekti tüüp"
 	},
@@ -646,6 +652,9 @@
 	},
 	"npm-sync.running": {
 		"defaultMessage": "Sünkroonimine on pooleli"
+	},
+	"npm-sync.schedule-disabled": {
+		"defaultMessage": "Automaatsed käivitused on keelatud"
 	},
 	"npm-sync.search-objects": {
 		"defaultMessage": "Otsi objekte"
