@@ -1,0 +1,44 @@
+#!/bin/bash
+
+set -e
+umask 077
+
+directory=/data/admin-tls
+names='DNS:localhost,DNS:nginxproxymanager,IP:127.0.0.1,IP:::1'
+host="${NPM_ADMIN_TLS_HOST:-}"
+if [[ -n "$host" ]]; then
+	if [[ "$host" =~ ^[0-9.]+$ || ( "$host" == *:* && "$host" =~ ^[0-9a-fA-F:.]+$ ) ]]; then
+		names="$names,IP:$host"
+	elif [[ "$host" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]; then
+		names="$names,DNS:$host"
+	else
+		echo "NPM_ADMIN_TLS_HOST must be a hostname or IP address" >&2
+		exit 1
+	fi
+fi
+
+mkdir -p "$directory"
+chmod 700 "$directory"
+if [[ -s "$directory/key.pem" && -s "$directory/names" ]] &&
+	[[ "$(cat "$directory/names")" == "$names" ]] &&
+	openssl x509 -checkend 2592000 -noout -in "$directory/cert.pem" >/dev/null 2>&1; then
+	exit 0
+fi
+
+temporary="$(mktemp -d "$directory/.new.XXXXXXXX")"
+trap 'rm -rf -- "$temporary"' EXIT
+if [[ -s "$directory/key.pem" ]]; then
+	key_options=(-key "$directory/key.pem")
+else
+	key_options=(-newkey rsa:2048 -nodes -keyout "$temporary/key.pem")
+fi
+openssl req -x509 "${key_options[@]}" -sha256 -days 365 -subj '/CN=Nginx Proxy Manager' \
+	-addext "subjectAltName=$names" -addext 'basicConstraints=critical,CA:FALSE' \
+	-addext 'extendedKeyUsage=serverAuth' \
+	-out "$temporary/cert.pem"
+printf '%s\n' "$names" > "$temporary/names"
+rm -f -- "$directory/names"
+if [[ -f "$temporary/key.pem" ]]; then
+	mv -f -- "$temporary/key.pem" "$directory/key.pem"
+fi
+mv -f -- "$temporary/cert.pem" "$temporary/names" "$directory/"

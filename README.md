@@ -21,14 +21,18 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
-      - "81:81"
+      - "10443:10443"
       - "443:443"
     volumes:
       - ./data:/data
       - ./letsencrypt:/etc/letsencrypt
 ```
 
-Run `docker compose up -d`, then open the admin interface on port `81`. Use a specific [release tag](https://github.com/tjmjansen/nginx-proxy-manager-r/releases) in place of `latest` to pin the image version. The fork publishes images for `linux/amd64` and `linux/arm64`.
+Run `docker compose up -d`, then open `https://<server>:10443`. NPM generates a self-signed certificate and stores it in `/data/admin-tls`. Set `NPM_ADMIN_TLS_HOST` to the hostname or IP address you use to connect. Trust the public certificate `/data/admin-tls/cert.pem` on your administration device to avoid the browser warning. The certificate is replaced on startup if the name changes or fewer than 30 days of validity remain. Trust the replacement certificate again after rotation.
+
+When upgrading an existing deployment, update the admin port mapping to `10443:10443`. If you previously added an admin HTTPS server through `/data/nginx/custom/http.conf`, remove its include before starting the built-in HTTPS listener on the same port. You can explicitly use the former HTTP listener with `NPM_ADMIN_HTTPS=false` and an `81:81` mapping. `NPM_ADMIN_PORT` overrides the listener port inside the container.
+
+Use a specific [release tag](https://github.com/tjmjansen/nginx-proxy-manager-r/releases) in place of `latest` to pin the image version. The fork publishes images for `linux/amd64` and `linux/arm64`.
 
 ## Fork features
 

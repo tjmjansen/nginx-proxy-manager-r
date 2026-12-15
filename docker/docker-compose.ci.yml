@@ -9,6 +9,7 @@ services:
       TZ: "${TZ:-Australia/Brisbane}"
       DEBUG: "true"
       CI: "true"
+      NPM_ADMIN_HTTPS: "false"
       FORCE_COLOR: 1
       # Required for DNS Certificate provisioning in CI
       LE_SERVER: "https://ca.internal/acme/acme/directory"

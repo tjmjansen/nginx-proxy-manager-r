@@ -14,8 +14,9 @@ docker build -f docker/Dockerfile --build-arg BUILD_VERSION="$(cat .version)" -t
 ## Primary VM
 
 Set `PRIMARY_ADMIN_BIND_IP` to the private IP address of the primary VM so the replica can reach its admin API.
-Allow the replica VM to reach that address and admin port through your firewall. The example uses port 81.
-You can also use an existing HTTPS endpoint reachable from the replica's worker.
+Allow the replica VM to reach that address on port 10443 through your firewall. Set `NPM_ADMIN_TLS_HOST` to
+the hostname or IP address used in `NPM_SYNC_PRIMARY_URL`. You can also use an existing trusted HTTPS endpoint
+reachable from the replica's worker.
 
 ```sh
 docker compose -f docker/docker-compose.primary.yml up -d
@@ -26,7 +27,8 @@ Complete NPM setup and create an account for the worker. NPM Sync is disabled on
 ## Replica VM
 
 Set `REPLICA_ADMIN_BIND_IP` to the replica's management address, or use a loopback address and access NPM
-through an SSH tunnel. Start NPM on the replica with `NPM_SYNC_ENABLED=false` for the initial setup.
+through an SSH tunnel. Set `NPM_ADMIN_TLS_HOST` to the hostname or IP address you use to open the replica's
+admin interface. Start NPM on the replica with `NPM_SYNC_ENABLED=false` for the initial setup.
 
 ```sh
 docker compose -f docker/docker-compose.replica.yml up -d replica
@@ -37,12 +39,28 @@ an untracked Compose env file or your deployment environment.
 
 | Variable | Value |
 | --- | --- |
-| `NPM_SYNC_PRIMARY_URL` | Admin URL of the primary VM as reached from the replica's worker, such as `http://primary.example.test:81` |
+| `NPM_SYNC_PRIMARY_URL` | Admin URL of the primary VM as reached from the replica's worker, such as `https://primary.example.test:10443` |
+| `NPM_SYNC_PRIMARY_TRUST_ON_FIRST_USE` | Set to `true` to learn the self-signed primary's TLS key automatically on the first connection. Defaults to `false` |
+| `NPM_SYNC_PRIMARY_CA_FILE` | Path inside the replica container to the public PEM certificate of the primary, when using a self-signed certificate |
 | `NPM_SYNC_PRIMARY_USERNAME`, `NPM_SYNC_PRIMARY_PASSWORD` | Account on the primary |
 | `NPM_SYNC_REPLICA_USERNAME`, `NPM_SYNC_REPLICA_PASSWORD` | Account on the replica |
 | `NPM_SYNC_WEB_PASSWORD` | Required password for the worker's HTTP API. The NPM backend uses it to read status and start runs |
 | `NPM_SYNC_ENABLED` | Starts the embedded worker and enables the integration page. Defaults to `true` in the replica example and to off in NPM itself |
 | `NPM_SYNC_DRY_RUN` | Defaults to `true`. Set to `false` after reviewing the trial run |
+
+For the built-in self-signed HTTPS endpoint, set `NPM_SYNC_PRIMARY_TRUST_ON_FIRST_USE=true` on the replica to
+connect without copying a certificate. Make the first connection over a trusted network. On this connection the
+replica checks the certificate's hostname and validity and saves the observed public key under
+`/data/npm-sync/trust`. Later connections require the same key. The built-in certificate generator keeps that
+key during renewal. If you deliberately replace the primary's key, verify the new primary before removing its
+stored pin. The worker logs the pin path when a key changes.
+
+To establish trust before the first connection, copy the primary's public `/data/admin-tls/cert.pem` to the
+replica VM. Add a read-only mount under the replica service, for example
+`/opt/npm-sync/primary.pem:/run/npm-sync-primary.pem:ro`. Then set
+`NPM_SYNC_PRIMARY_CA_FILE=/run/npm-sync-primary.pem`. This file takes precedence over automatic trust.
+NPM Sync checks the certificate and the hostname or IP
+from `NPM_SYNC_PRIMARY_URL`. Update the copy and redeploy the replica when the primary's certificate is replaced.
 
 Set `NPM_SYNC_ENABLED=true` and redeploy the replica in Komodo. With Docker Compose, use:
 

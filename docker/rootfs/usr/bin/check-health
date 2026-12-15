@@ -1,6 +1,11 @@
-#!/bin/bash
+#!/command/with-contenv bash
 
-OK=$(curl --silent "http://127.0.0.1:${NPM_ADMIN_PORT:-81}/api/" | jq --raw-output '.status')
+url="${NPM_ADMIN_URL:-http://127.0.0.1:${NPM_ADMIN_PORT:-81}}"
+tls=()
+if [[ "$url" == https:* ]]; then
+	tls=(--cacert /data/admin-tls/cert.pem)
+fi
+OK=$(curl --fail --silent --noproxy '*' "${tls[@]}" "$url/api/" | jq --raw-output '.status')
 
 if [ "$OK" == "OK" ]; then
 	echo "OK"

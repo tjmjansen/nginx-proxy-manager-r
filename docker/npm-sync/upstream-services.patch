@@ -1,3 +1,15 @@
+diff --git a/internal/npm/client.go b/internal/npm/client.go
+--- a/internal/npm/client.go
++++ b/internal/npm/client.go
+@@ -74,7 +74,7 @@ func New(baseURL, username, password string, timeout time.Duration, log *slog.Logg
+ 		base:     u,
+ 		username: username,
+ 		password: password,
+-		http:     &http.Client{Timeout: timeout},
++		http:     npmHTTPClient(u, timeout, log),
+ 		log:      log,
+ 		Backoff:  []time.Duration{time.Second, 2 * time.Second},
+ 		Jitter:   0.2,
 diff --git a/internal/npm/client_test.go b/internal/npm/client_test.go
 --- a/internal/npm/client_test.go
 +++ b/internal/npm/client_test.go

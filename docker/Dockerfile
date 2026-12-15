@@ -22,6 +22,7 @@ ADD https://github.com/ToYoNiX/nginx-proxy-manager-sync.git#7ef59fdc8039beca047f
 COPY docker/npm-sync/upstream-services.patch /tmp/upstream-services.patch
 RUN git apply --recount /tmp/upstream-services.patch
 COPY docker/npm-sync/upstream_client.go internal/npm/upstream_service.go
+COPY docker/npm-sync/primary_trust.go docker/npm-sync/primary_trust_test.go internal/npm/
 COPY docker/npm-sync/upstream_sync.go docker/npm-sync/upstream_sync_test.go internal/sync/
 RUN go test ./...
 ARG TARGETOS
@@ -51,7 +52,7 @@ ENV SUPPRESS_NO_CONFIG_WARNING=1 \
 
 RUN echo "fs.file-max = 65535" > /etc/sysctl.conf \
 	&& apt-get update \
-	&& apt-get install -y --no-install-recommends jq logrotate \
+	&& apt-get install -y --no-install-recommends jq logrotate openssl \
 	&& apt-get clean \
 	&& rm -rf /var/lib/apt/lists/*
 
@@ -59,7 +60,7 @@ RUN echo "fs.file-max = 65535" > /etc/sysctl.conf \
 COPY docker/scripts/install-s6 /tmp/install-s6
 RUN /tmp/install-s6 "${TARGETPLATFORM}" && rm -f /tmp/install-s6
 
-EXPOSE 80 81 443
+EXPOSE 80 443 10443
 
 COPY backend       /app
 COPY --from=frontend-build /app/frontend/dist/ /app/frontend/
