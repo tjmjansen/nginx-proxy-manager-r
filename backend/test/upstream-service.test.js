@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getUpstreamName, renderUpstreamLocation, renderUpstreamService } from "../lib/upstream-service.js";
+import apiValidator from "../lib/validator/api.js";
+import { getCompiledSchema, getValidationSchema } from "../schema/index.js";
 
 const service = {
 	id: "ab5de87a-34b1-42b8-8bc0-964419a5a740",
@@ -14,6 +16,23 @@ const service = {
 		{ address: "2001:db8::11", port: 6003, max_fails: 1, fail_timeout: 10, backup: true },
 	],
 };
+
+test("proxy host creation accepts a null upstream ID when a direct backend is supplied", async () => {
+	await getCompiledSchema();
+	const schema = getValidationSchema("/nginx/proxy-hosts", "post");
+	const host = { domain_names: ["example.test"] };
+	const direct = { ...host, forward_scheme: "http", forward_host: "backend", forward_port: 80 };
+	const synced = { ...direct, upstream_service_id: null };
+
+	assert.equal((await apiValidator(schema, synced)).upstream_service_id, null);
+	await apiValidator(schema, direct);
+	await assert.rejects(apiValidator(schema, { ...host, upstream_service_id: null }), /forward_host/);
+	await assert.rejects(apiValidator(schema, { ...direct, upstream_service_id: "" }), /upstream_service_id/);
+	assert.equal(
+		(await apiValidator(schema, { ...host, upstream_service_id: service.id })).upstream_service_id,
+		service.id,
+	);
+});
 
 test("renders a stable upstream with a shared zone and an IPv6 backup", () => {
 	const name = getUpstreamName(service.id);
