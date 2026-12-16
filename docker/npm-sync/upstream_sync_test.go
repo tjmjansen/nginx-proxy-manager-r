@@ -49,3 +49,23 @@ func TestDesiredPayloadRequiresUpstreamOnReplica(t *testing.T) {
 		t.Fatalf("upstream reference was not preserved: %v, %s", payload, skipped)
 	}
 }
+
+func TestDesiredPayloadPreservesLocationUpstreamAndAccessList(t *testing.T) {
+	const id = "ab5de87a-34b1-42b8-8bc0-964419a5a740"
+	host := npm.Host{Fields: map[string]any{
+		"locations": []any{map[string]any{"path": "/api/", "upstream_service_id": id, "access_list_id": 1}},
+	}}
+	env := HostEnv{AccessListMap: map[int]int{1: 2}}
+	if _, _, skipped := desiredPayload(&ProxyHostSpec, host, env); skipped == "" {
+		t.Fatal("proxy host is writable without its location upstream")
+	}
+	env.Upstreams = map[string]bool{id: true}
+	payload, _, skipped := desiredPayload(&ProxyHostSpec, host, env)
+	if skipped != "" {
+		t.Fatal(skipped)
+	}
+	location := payload["locations"].([]any)[0].(map[string]any)
+	if location["upstream_service_id"] != id || npm.IntField(location, "access_list_id") != 2 {
+		t.Fatalf("unexpected location: %#v", location)
+	}
+}

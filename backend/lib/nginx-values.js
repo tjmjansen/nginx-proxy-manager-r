@@ -1,5 +1,6 @@
 import net from "node:net";
 import errs from "./error.js";
+import { upstreamIdPattern } from "./upstream-service.js";
 
 /**
  * Rules for user-supplied values that the templates write into nginx config as-is.
@@ -123,6 +124,14 @@ export const assertHostRenderable = (hostType, host) => {
 			// The path is several tokens (modifier, then a quoted or unquoted URI): its rule is the
 			// structural one
 			check(isValid("locationPath", loc.path), "location path", loc.path);
+			if (loc.upstream_service_id != null) {
+				check(
+					typeof loc.upstream_service_id === "string" && upstreamIdPattern.test(loc.upstream_service_id),
+					"location upstream service ID",
+					loc.upstream_service_id,
+				);
+				continue;
+			}
 			check(isTokenSafe(loc.forward_host), "location forward host", loc.forward_host);
 			if (loc.forward_path) {
 				check(isTokenSafe(loc.forward_path), "location forward path", loc.forward_path);

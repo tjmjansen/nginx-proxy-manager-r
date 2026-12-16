@@ -31,8 +31,9 @@ interface Props {
 	initialValues: ProxyLocation[];
 	name?: string;
 	allowAdvanced?: boolean;
+	upstreamServices?: readonly { id: string; name: string }[];
 }
-export function LocationsFields({ initialValues, name = "locations", allowAdvanced = true }: Props) {
+export function LocationsFields({ initialValues, name = "locations", allowAdvanced = true, upstreamServices }: Props) {
 	const [rows, setRows] = useState<Row[]>(() => (initialValues || []).map((value, id) => ({ id, value })));
 	const { setFieldValue } = useFormikContext();
 	const [expanded, setExpanded] = useState<number[]>([]);
@@ -76,7 +77,7 @@ export function LocationsFields({ initialValues, name = "locations", allowAdvanc
 		setFormField(newRows);
 	};
 
-	const handleChange = (id: number, field: string, fieldValue: string) => {
+	const handleChange = (id: number, field: string, fieldValue: string | null) => {
 		const newRows = rows.map((r: Row) => (r.id === id ? { ...r, value: { ...r.value, [field]: fieldValue } } : r));
 		setRows(newRows);
 		setFormField(newRows);
@@ -96,6 +97,9 @@ export function LocationsFields({ initialValues, name = "locations", allowAdvanc
 	};
 
 	const forwardSummary = (item: ProxyLocation) => {
+		if (item.upstreamServiceId) {
+			return upstreamServices?.find(({ id }) => id === item.upstreamServiceId)?.name ?? item.upstreamServiceId;
+		}
 		if (!item.forwardHost) {
 			return "";
 		}
@@ -245,75 +249,113 @@ export function LocationsFields({ initialValues, name = "locations", allowAdvanc
 											</div>
 										)}
 									</div>
-									<div className="row">
-										<div className="col-sm-3 col-md-3">
-											<div className="mb-3">
-												<label
-													className="form-label text-nowrap"
-													htmlFor={`location-forwardScheme-${row.id}`}
-												>
-													<T id="host.forward-scheme" />
-												</label>
-												<select
-													id={`location-forwardScheme-${row.id}`}
-													className="form-control"
-													value={item.forwardScheme}
-													onChange={(e) =>
-														handleChange(row.id, "forwardScheme", e.target.value)
-													}
-												>
-													<option value="http">http</option>
-													<option value="https">https</option>
-												</select>
+									{upstreamServices && (
+										<div className="mb-3">
+											<label className="form-label" htmlFor={`location-upstream-${row.id}`}>
+												<T id="upstream.target" />
+											</label>
+											<select
+												id={`location-upstream-${row.id}`}
+												className="form-select"
+												value={item.upstreamServiceId ?? ""}
+												onChange={(event) =>
+													handleChange(
+														row.id,
+														"upstreamServiceId",
+														event.target.value || null,
+													)
+												}
+											>
+												<option value="">
+													{intl.formatMessage({ id: "upstream.single-backend" })}
+												</option>
+												{item.upstreamServiceId &&
+													!upstreamServices.some(
+														({ id }) => id === item.upstreamServiceId,
+													) && (
+														<option value={item.upstreamServiceId}>
+															{item.upstreamServiceId}
+														</option>
+													)}
+												{upstreamServices.map((service) => (
+													<option key={service.id} value={service.id}>
+														{service.name}
+													</option>
+												))}
+											</select>
+										</div>
+									)}
+									{!item.upstreamServiceId && (
+										<div className="row">
+											<div className="col-sm-3 col-md-3">
+												<div className="mb-3">
+													<label
+														className="form-label text-nowrap"
+														htmlFor={`location-forwardScheme-${row.id}`}
+													>
+														<T id="host.forward-scheme" />
+													</label>
+													<select
+														id={`location-forwardScheme-${row.id}`}
+														className="form-control"
+														value={item.forwardScheme ?? "http"}
+														onChange={(e) =>
+															handleChange(row.id, "forwardScheme", e.target.value)
+														}
+													>
+														<option value="http">http</option>
+														<option value="https">https</option>
+													</select>
+												</div>
+											</div>
+											<div className="col-sm-5 col-md-5">
+												<div className="mb-3">
+													<label
+														className="form-label text-nowrap"
+														htmlFor={`location-forwardHost-${row.id}`}
+													>
+														<T id="proxy-host.forward-host" />
+													</label>
+													<input
+														id={`location-forwardHost-${row.id}`}
+														type="text"
+														className="form-control"
+														required
+														placeholder="eg: 10.0.0.1/path/"
+														value={item.forwardHost ?? ""}
+														onChange={(e) =>
+															handleChange(row.id, "forwardHost", e.target.value)
+														}
+													/>
+												</div>
+											</div>
+											<div className="col-sm-4 col-md-4">
+												<div className="mb-3">
+													<label
+														className="form-label text-nowrap"
+														htmlFor={`location-forwardPort-${row.id}`}
+													>
+														<T id="host.forward-port" />
+													</label>
+													<input
+														id={`location-forwardPort-${row.id}`}
+														type="number"
+														min={1}
+														max={65535}
+														className="form-control"
+														required
+														placeholder="eg: 8081"
+														value={item.forwardPort ?? ""}
+														onChange={(e) =>
+															handleChange(row.id, "forwardPort", e.target.value)
+														}
+													/>
+												</div>
 											</div>
 										</div>
-										<div className="col-sm-5 col-md-5">
-											<div className="mb-3">
-												<label
-													className="form-label text-nowrap"
-													htmlFor={`location-forwardHost-${row.id}`}
-												>
-													<T id="proxy-host.forward-host" />
-												</label>
-												<input
-													id={`location-forwardHost-${row.id}`}
-													type="text"
-													className="form-control"
-													required
-													placeholder="eg: 10.0.0.1/path/"
-													value={item.forwardHost}
-													onChange={(e) =>
-														handleChange(row.id, "forwardHost", e.target.value)
-													}
-												/>
-											</div>
-										</div>
-										<div className="col-sm-4 col-md-4">
-											<div className="mb-3">
-												<label
-													className="form-label text-nowrap"
-													htmlFor={`location-forwardPort-${row.id}`}
-												>
-													<T id="host.forward-port" />
-												</label>
-												<input
-													id={`location-forwardPort-${row.id}`}
-													type="number"
-													min={1}
-													max={65535}
-													className="form-control"
-													required
-													placeholder="eg: 8081"
-													value={item.forwardPort}
-													onChange={(e) =>
-														handleChange(row.id, "forwardPort", e.target.value)
-													}
-												/>
-											</div>
-										</div>
-									</div>
+									)}
 									<AccessField
-										name={`locations[${row.id}].accessListId`}
+										name={`${name}[${rows.indexOf(row)}].accessListId`}
 										label="access-list"
 										id={`locations-access-list-${row.id}`}
 										onFormChange={(value) => handleAccessListChange(row.id, value)}

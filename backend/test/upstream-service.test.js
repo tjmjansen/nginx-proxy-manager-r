@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { getUpstreamName, renderUpstreamLocation, renderUpstreamService } from "../lib/upstream-service.js";
+import { getUpstreamName, isDefaultProxyLocation, renderUpstreamLocation, renderUpstreamService } from "../lib/upstream-service.js";
+import utils from "../lib/utils.js";
 import apiValidator from "../lib/validator/api.js";
 import { getCompiledSchema, getValidationSchema } from "../schema/index.js";
 
@@ -16,6 +18,29 @@ const service = {
 		{ address: "2001:db8::11", port: 6003, max_fails: 1, fail_timeout: 10, backup: true },
 	],
 };
+
+test("custom locations can use an upstream without a direct backend and retain their access list", async () => {
+	await getCompiledSchema();
+	const schema = getValidationSchema("/nginx/proxy-hosts/{hostID}", "put");
+	const location = { path: "/", upstream_service_id: service.id, access_list_id: 7 };
+	await apiValidator(schema, { locations: [location] });
+	await assert.rejects(apiValidator(schema, { locations: [{ ...location, upstream_service_id: null }] }), /forward_host/);
+	await assert.rejects(apiValidator(schema, { locations: [{ ...location, upstream_service_id: "invalid" }] }));
+	assert.ok(isDefaultProxyLocation("/"));
+	assert.ok(isDefaultProxyLocation("^~ /"));
+	assert.equal(isDefaultProxyLocation("=/"), false);
+	const template = await readFile(new URL("../templates/_location.conf", import.meta.url), "utf8");
+	const name = getUpstreamName(service.id);
+	const config = await utils.getRenderEngine().parseAndRender(template, {
+		...location,
+		upstream_name: name,
+		access_list: { clients: [{ directive: "allow", address: "192.0.2.0/24" }], items: [] },
+	});
+	assert.ok(config.includes(`include /data/nginx/upstream_service/${name}.location;`));
+	assert.ok(config.includes("allow 192.0.2.0/24;"));
+	assert.ok(config.includes("deny all;"));
+	assert.doesNotMatch(config, /proxy_pass/);
+});
 
 test("proxy host creation accepts a null upstream ID when a direct backend is supplied", async () => {
 	await getCompiledSchema();

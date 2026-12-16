@@ -129,9 +129,10 @@ export interface Certificate {
 export interface ProxyLocation {
 	path: string;
 	advancedConfig: string;
-	forwardScheme: string;
-	forwardHost: string;
-	forwardPort: number;
+	forwardScheme?: string;
+	forwardHost?: string;
+	forwardPort?: number;
+	upstreamServiceId?: string | null;
 	accessListId?: number;
 	accessList?: AccessList;
 }

@@ -4,6 +4,8 @@ export const upstreamIdPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
 const dnsLabelPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 const retryOptions = ["error", "timeout", "http_502", "http_503", "http_504"];
 
+export const isDefaultProxyLocation = (path) => /^(?:\^~\s*)?(?:\/|"\/")$/.test(path);
+
 const isIntegerBetween = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
 const isServerAddress = (address) =>

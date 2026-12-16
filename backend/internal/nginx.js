@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import _ from "lodash";
 import errs from "../lib/error.js";
 import { assertAccessListRenderable, assertHostRenderable, isTokenSafe, unsafeValueError } from "../lib/nginx-values.js";
-import { getUpstreamName, renderUpstreamService } from "../lib/upstream-service.js";
+import { getUpstreamName, isDefaultProxyLocation, renderUpstreamService } from "../lib/upstream-service.js";
 import utils from "../lib/utils.js";
 import { debug, nginx as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
@@ -177,6 +177,9 @@ const internalNginx = {
 			let renderedLocations = "";
 
 			const locationRendering = async () => {
+				const upstreamIds = [...new Set(host.locations.map((location) => location.upstream_service_id).filter(Boolean))];
+				const upstreams = upstreamIds.length ? await UpstreamService.query().whereIn("id", upstreamIds) : [];
+				const names = new Map(upstreams.map((upstream) => [upstream.id, getUpstreamName(upstream.id)]));
 				for (let i = 0; i < host.locations.length; i++) {
 					const locationCopy = Object.assign(
 						{},
@@ -226,7 +229,12 @@ const internalNginx = {
 						locationCopy.access_list = host.access_list;
 					}
 
-					if (locationCopy.forward_host.indexOf("/") > -1) {
+					locationCopy.upstream_name = names.get(locationCopy.upstream_service_id);
+					if (locationCopy.upstream_service_id) {
+						if (!locationCopy.upstream_name) {
+							throw unsafeValueError(`Proxy Host #${host.id} location ${locationCopy.path} references an unknown upstream service`);
+						}
+					} else if (locationCopy.forward_host.indexOf("/") > -1) {
 						const splitted = locationCopy.forward_host.split("/");
 
 						locationCopy.forward_host = splitted.shift();
@@ -287,9 +295,9 @@ const internalNginx = {
 
 			// Manipulate the data a bit before sending it to the template
 			if (nice_host_type !== "default") {
-				host.use_default_location = true;
+				host.use_default_location = !host.locations?.some(({ path }) => isDefaultProxyLocation(path));
 				if (typeof host.advanced_config !== "undefined" && host.advanced_config) {
-					host.use_default_location = !internalNginx.advancedConfigHasDefaultLocation(host.advanced_config);
+					host.use_default_location &&= !internalNginx.advancedConfigHasDefaultLocation(host.advanced_config);
 				}
 			}
 
@@ -314,13 +322,6 @@ const internalNginx = {
 				origLocations = [].concat(host.locations);
 				locationsPromise = internalNginx.renderLocations(host).then((renderedLocations) => {
 					host.locations = renderedLocations;
-				});
-
-				// Allow someone who is using / custom location path to use it, and skip the default / location
-				_.map(host.locations, (location) => {
-					if (location.path === "/") {
-						host.use_default_location = false;
-					}
 				});
 			} else {
 				locationsPromise = Promise.resolve();

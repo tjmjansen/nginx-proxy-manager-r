@@ -91,9 +91,11 @@ withhold private keys from the API. Review the worker's certificate results befo
 2. Compare services by `id`. For each missing or changed service, send its settings (omit `id` from the body) to
    `PUT /api/nginx/upstream-services/{id}` on the replica. The endpoint accepts the source UUID for both creates
    and updates.
-3. Include the same UUID as `upstream_service_id` when creating or updating a dependent proxy host. Send
-   `null` together with the three forward fields when switching back to a single backend. Skip a dependent host
-   when its upstream service update fails.
+3. Include the same UUID as `upstream_service_id` on the proxy host or on each custom location that uses the
+   service. Each custom location keeps its own Access List, including a custom `/` that takes over the default
+   location. Send `null` together with the three forward fields when switching back to a single backend. Skip
+   a dependent host when its upstream service update fails. Update both NPM instances before syncing hosts with
+   upstream services on custom locations.
 4. Remove obsolete services only after reconciling proxy hosts. A service still used by a host returns HTTP
    `409`. In a dry run, report planned operations without sending mutation requests.
 

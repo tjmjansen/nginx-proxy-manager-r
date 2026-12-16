@@ -122,7 +122,9 @@
 			"minItems": 0,
 			"items": {
 				"type": "object",
-				"required": ["forward_scheme", "forward_host", "forward_port", "path"],
+				"required": ["path"],
+				"if": { "properties": { "upstream_service_id": { "const": null } } },
+				"then": { "required": ["forward_scheme", "forward_host", "forward_port"] },
 				"additionalProperties": false,
 				"properties": {
 					"id": {
@@ -141,6 +143,9 @@
 					},
 					"forward_port": {
 						"$ref": "#/properties/forward_port"
+					},
+					"upstream_service_id": {
+						"$ref": "#/properties/upstream_service_id"
 					},
 					"forward_path": {
 						"type": "string",

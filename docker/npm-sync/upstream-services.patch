@@ -66,6 +66,16 @@ diff --git a/internal/sync/hosts.go b/internal/sync/hosts.go
 +
  	if _, ok := payload["access_list_id"]; ok {
  		id := npm.IntField(payload, "access_list_id")
+@@ -345,6 +354,9 @@ func desiredPayload(spec *HostSpec, m npm.Host, env HostEnv) (payload map[string]
+ 			if !ok {
+ 				continue
+ 			}
++			if upstream, _ := loc["upstream_service_id"].(string); upstream != "" && !env.Upstreams[upstream] {
++				return nil, "", fmt.Sprintf("location %v uses upstream service %s which is not available on the backup", loc["path"], upstream)
++			}
+ 			id := npm.IntField(loc, "access_list_id")
+ 			if id <= 0 {
+ 				continue
 diff --git a/internal/sync/sync.go b/internal/sync/sync.go
 --- a/internal/sync/sync.go
 +++ b/internal/sync/sync.go

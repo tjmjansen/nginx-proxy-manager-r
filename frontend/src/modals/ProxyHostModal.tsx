@@ -6,6 +6,7 @@ import { Field, Form } from "formik";
 import { type ReactNode, useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
+import type { ProxyLocation } from "src/api/backend";
 import { getUpstreamServices, upstreamServicesKey } from "src/api/backend/upstreamServices";
 import {
 	AccessField,
@@ -54,7 +55,13 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 			id: id === "new" ? undefined : id,
 			...values,
 		};
-		payload.locations = (values.locations || []).filter((location: any) => location.path?.trim() !== "");
+		payload.locations = ((values.locations ?? []) as ProxyLocation[])
+			.filter(({ path }) => path?.trim())
+			.map(({ forwardScheme, forwardHost, forwardPort, ...location }) => {
+				if (location.upstreamServiceId) return location;
+				delete location.upstreamServiceId;
+				return { ...location, forwardScheme: forwardScheme ?? "http", forwardHost, forwardPort };
+			});
 		if (payload.upstreamServiceId) {
 			delete payload.forwardHost;
 			delete payload.forwardPort;
@@ -398,6 +405,7 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 												<LocationsFields
 													initialValues={data?.locations || []}
 													allowAdvanced={!!isAdmin}
+													upstreamServices={isAdmin ? (upstreams.data ?? []) : undefined}
 												/>
 											</div>
 											<div className="tab-pane" id="tab-ssl" role="tabpanel">

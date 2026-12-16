@@ -3,6 +3,7 @@ import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import errs from "../lib/error.js";
 import {
 	getUpstreamName,
+	isDefaultProxyLocation,
 	renderUpstreamLocation,
 	renderUpstreamService,
 	upstreamIdPattern,
@@ -13,7 +14,7 @@ import nginx from "./nginx.js";
 
 let pendingMutation = Promise.resolve();
 
-function mutate(operation) {
+export function withUpstreamMutation(operation) {
 	const result = pendingMutation.then(operation);
 	pendingMutation = result.catch(() => {});
 	return result;
@@ -92,16 +93,32 @@ export async function assertProxyTarget(access, payload, existing) {
 			throw new errs.ValidationError("Provide the scheme, host and port when switching to a single backend");
 		}
 	}
-	if (!newId) {
-		return;
-	}
 	const locations = payload.locations ?? existing?.locations ?? [];
 	const advanced = payload.advanced_config ?? existing?.advanced_config ?? "";
-	if (locations.some(({ path }) => path === "/") || nginx.advancedConfigHasDefaultLocation(advanced)) {
-		throw new errs.ValidationError("An upstream service requires the default proxy location");
+	if (
+		nginx.advancedConfigHasDefaultLocation(advanced) &&
+		(newId || locations.some(({ path }) => isDefaultProxyLocation(path)))
+	) {
+		throw new errs.ValidationError("Remove the Advanced location / before using an upstream service or a custom location for /");
 	}
-	if (newId !== oldId && (!upstreamIdPattern.test(newId) || !(await UpstreamService.query().findById(newId)))) {
-		throw new errs.ValidationError("Unknown upstream service");
+
+	const previousLocations = new Map((existing?.locations ?? []).map((location) => [location.path, location.upstream_service_id]));
+	const ids = new Set(newId ? [newId] : []);
+	for (const location of locations) {
+		const id = location.upstream_service_id ?? null;
+		if (id !== (previousLocations.get(location.path) ?? null)) {
+			assertAdmin(access);
+		}
+		if (id) ids.add(id);
+	}
+	if (ids.size) {
+		if ([...ids].some((id) => !upstreamIdPattern.test(id))) {
+			throw new errs.ValidationError("Unknown upstream service");
+		}
+		const services = await UpstreamService.query().select("id").whereIn("id", [...ids]);
+		if (services.length !== ids.size) {
+			throw new errs.ValidationError("Unknown upstream service");
+		}
 	}
 }
 
@@ -113,7 +130,7 @@ export default {
 
 	save(access, data, id = randomUUID()) {
 		assertAdmin(access);
-		return mutate(async () => {
+		return withUpstreamMutation(async () => {
 			const service = { ...data, id };
 			let conf;
 			try {
@@ -131,13 +148,14 @@ export default {
 
 	remove(access, id) {
 		assertAdmin(access);
-		return mutate(async () => {
+		return withUpstreamMutation(async () => {
 			if (!upstreamIdPattern.test(id) || !(await UpstreamService.query().findById(id))) {
 				throw new errs.ItemNotFoundError();
 			}
 			await applyConfig(id, { conf: null, location: null }, async (trx) => {
-				const references = await ProxyHost.query(trx).where({ upstream_service_id: id, is_deleted: 0 }).first();
-				if (references) {
+				const hosts = await ProxyHost.query(trx).select("upstream_service_id", "locations").where({ is_deleted: 0 });
+				if (hosts.some((host) => host.upstream_service_id === id ||
+					host.locations?.some((location) => location.upstream_service_id === id))) {
 					const err = new errs.ValidationError("This upstream service is used by a proxy host");
 					err.status = 409;
 					throw err;

@@ -7,7 +7,7 @@ import internalAuditLog from "./audit-log.js";
 import internalCertificate from "./certificate.js";
 import internalHost from "./host.js";
 import internalNginx from "./nginx.js";
-import { assertProxyTarget } from "./upstream-service.js";
+import { assertProxyTarget, withUpstreamMutation } from "./upstream-service.js";
 
 const omissions = () => {
 	return ["is_deleted", "owner.is_deleted"];
@@ -50,7 +50,6 @@ const internalProxyHost = {
 			.then(async () => {
 				// At this point the domains should have been checked
 				thisData.owner_user_id = access.token.getUserId(1);
-				await assertProxyTarget(access, thisData);
 				if (thisData.upstream_service_id) {
 					thisData.forward_scheme ??= "http";
 					thisData.forward_host ??= "127.0.0.1";
@@ -74,7 +73,10 @@ const internalProxyHost = {
 
 				internalHost.assertAdvancedConfigAllowed(access, thisData);
 
-				return proxyHostModel.query().insertAndFetch(thisData).then(utils.omitRow(omissions()));
+				return withUpstreamMutation(async () => {
+					await assertProxyTarget(access, thisData);
+					return proxyHostModel.query().insertAndFetch(thisData).then(utils.omitRow(omissions()));
+				});
 			})
 			.then((row) => {
 				if (createCertificate) {
@@ -210,10 +212,11 @@ const internalProxyHost = {
 
 				thisData = internalHost.cleanSslHstsData(thisData, row);
 
-				return proxyHostModel
-					.query()
-					.where({ id: thisData.id })
-					.patch(thisData)
+				return withUpstreamMutation(async () => {
+					const current = await proxyHostModel.query().findById(thisData.id);
+					await assertProxyTarget(access, thisData, current);
+					return proxyHostModel.query().where({ id: thisData.id }).patch(thisData);
+				})
 					.then(utils.omitRow(omissions()))
 					.then((saved_row) => {
 						// Add to audit log
