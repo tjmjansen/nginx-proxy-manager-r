@@ -1,0 +1,44 @@
+name: Check upstream sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 7 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare with upstream develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the fork's default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare commit history
+        shell: bash
+        env:
+          FORK_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --no-tags https://github.com/NginxProxyManager/nginx-proxy-manager.git refs/heads/develop
+          counts="$(git rev-list --left-right --count HEAD...FETCH_HEAD)"
+          read -r ahead behind <<< "$counts"
+
+          {
+            printf '## Upstream sync\n\n'
+            printf 'Fork branch: `%s`\n\n' "$FORK_BRANCH"
+            printf 'Upstream: `NginxProxyManager/nginx-proxy-manager:develop`\n\n'
+            printf '| Ahead | Behind |\n| ---: | ---: |\n| %s | %s |\n\n' "$ahead" "$behind"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if (( behind > 0 )); then
+            echo "::error::The fork is $behind commit(s) behind upstream develop."
+            exit 1
+          fi
+
+          echo "The fork contains all commits from upstream develop."
