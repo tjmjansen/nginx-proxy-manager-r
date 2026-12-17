@@ -175,6 +175,15 @@ describe('Per-path Access Lists', () => {
 		expectPage('/', null, 'this is the index page');
 	});
 
+	it('Should remove OpenResty branding from a gateway error returned by the backend', () => {
+		request('/gateway-error').then(({ status, head, body }) => {
+			expect(status).to.eq('502');
+			expect(head).not.to.match(/^Server:/mi);
+			expect(body).to.contain('<h1>502 Bad Gateway</h1>');
+			expect(body).not.to.match(/openresty/i);
+		});
+	});
+
 	it('Should only accept the alpha credentials on /dashboard', () => {
 		expectStatus('/dashboard', null, '401');
 		request('/dashboard', null).then(({ head, body }) => {
