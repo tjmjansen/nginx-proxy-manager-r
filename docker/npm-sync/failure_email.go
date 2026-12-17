@@ -21,6 +21,7 @@ type failureMailer struct {
 	host, port         string
 	username, password string
 	from, to           string
+	plaintext          bool
 }
 
 func loadFailureMailer(env func(string) string) (*failureMailer, error) {
@@ -36,7 +37,15 @@ func loadFailureMailer(env func(string) string) (*failureMailer, error) {
 	if err != nil || number < 1 || number > 65535 {
 		return nil, errors.New("NPM_SMTP_PORT must be a port number from 1 to 65535")
 	}
+	mode := strings.ToLower(strings.TrimSpace(env("NPM_SMTP_TLS")))
+	if mode != "" && mode != "auto" && mode != "none" {
+		return nil, errors.New("NPM_SMTP_TLS must be auto or none")
+	}
+	plaintext := mode == "none"
 	username, password := env("NPM_SMTP_USERNAME"), env("NPM_SMTP_PASSWORD")
+	if plaintext && (username != "" || password != "") {
+		return nil, errors.New("SMTP credentials are only supported with TLS")
+	}
 	if (username == "") != (password == "") {
 		return nil, errors.New("configure both NPM_SMTP_USERNAME and NPM_SMTP_PASSWORD for SMTP authentication")
 	}
@@ -55,7 +64,9 @@ func loadFailureMailer(env func(string) string) (*failureMailer, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &failureMailer{host: host, port: strconv.Itoa(number), username: username, password: password, from: from, to: to}, nil
+	return &failureMailer{
+		host: host, port: strconv.Itoa(number), username: username, password: password, from: from, to: to, plaintext: plaintext,
+	}, nil
 }
 
 func withFailureEmail(ctx context.Context, log *slog.Logger, observe func(*npmsync.RunResult)) func(*npmsync.RunResult) {
@@ -135,7 +146,7 @@ func (m *failureMailer) send(ctx context.Context, tlsConfig *tls.Config, message
 	defer stop()
 
 	var transport net.Conn = conn
-	if m.port == "465" {
+	if !m.plaintext && m.port == "465" {
 		transport = tls.Client(conn, tlsConfig)
 	}
 	client, err := smtp.NewClient(transport, m.host)
@@ -143,7 +154,7 @@ func (m *failureMailer) send(ctx context.Context, tlsConfig *tls.Config, message
 		return err
 	}
 	defer client.Close()
-	if m.port != "465" {
+	if !m.plaintext && m.port != "465" {
 		if err := client.StartTLS(tlsConfig); err != nil {
 			return fmt.Errorf("SMTP STARTTLS: %w", err)
 		}

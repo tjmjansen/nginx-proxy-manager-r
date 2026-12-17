@@ -93,7 +93,8 @@ They apply to NPM Sync on the replica and to CARP on each node where `NPM_VRRP_E
 | Variable | Value |
 | --- | --- |
 | `NPM_SMTP_HOST` | SMTP server hostname. Leave empty to disable email notifications |
-| `NPM_SMTP_PORT` | Defaults to `587`, which requires STARTTLS. Use `465` for implicit TLS |
+| `NPM_SMTP_PORT` | Defaults to `587`. Set `25` for an SMTP relay listening on port 25 |
+| `NPM_SMTP_TLS` | Defaults to `auto`, using implicit TLS on port `465` and requiring STARTTLS on other ports. Use `none` for a trusted relay without TLS and leave the SMTP credentials empty |
 | `NPM_SMTP_USERNAME`, `NPM_SMTP_PASSWORD` | Set both if the relay requires SMTP PLAIN authentication over TLS |
 | `NPM_EMAIL_FROM` | Sender address accepted by the SMTP server |
 | `NPM_EMAIL_TO` | Recipient email address |
