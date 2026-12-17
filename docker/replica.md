@@ -85,6 +85,25 @@ The worker accepts NPM instances that report version `1.0.0` or later for certif
 need the certificate API endpoints used by the worker. For uploaded custom certificates, NPM versions newer than 2.16.0
 withhold private keys from the API. Review the worker's certificate results before depending on HTTPS on the replica.
 
+## Email notifications
+
+Set these variables in the deployment environment of each VM that should send email.
+They apply to NPM Sync on the replica and to CARP on each node where `NPM_VRRP_ENABLED=true`.
+
+| Variable | Value |
+| --- | --- |
+| `NPM_SMTP_HOST` | SMTP server hostname. Leave empty to disable email notifications |
+| `NPM_SMTP_PORT` | Defaults to `587`, which requires STARTTLS. Use `465` for implicit TLS |
+| `NPM_SMTP_USERNAME`, `NPM_SMTP_PASSWORD` | Set both if the relay requires SMTP PLAIN authentication over TLS |
+| `NPM_EMAIL_FROM` | Sender address accepted by the SMTP server |
+| `NPM_EMAIL_TO` | Recipient email address |
+
+NPM Sync attempts one email for each failed scheduled, manual, or startup run, including failed dry runs.
+The email includes a summary. Error details remain in the NPM Sync dashboard and logs.
+CARP checks the local node every five seconds and mails when the observed state changes, including maintenance,
+loss of status and recovery. The first observation establishes the baseline. A failover can produce one email
+from each node. A node can report only while its NPM container is running and can reach the SMTP server.
+
 ## Upstream synchronization
 
 1. List services on both instances with `GET /api/nginx/upstream-services`.

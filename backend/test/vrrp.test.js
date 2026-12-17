@@ -3,7 +3,32 @@ import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { vrrpControl } from "../lib/vrrp.js";
+import { carpStatusMonitor, vrrpControl } from "../lib/vrrp.js";
+
+test("CARP email reports role changes, maintenance and loss of status without repeating alerts", async () => {
+	const ready = (role, extra) => ({ status: "ready", role, ...extra });
+	const states = [
+		ready("BACKUP"),
+		ready("BACKUP", { priority: 175 }),
+		ready("MASTER"),
+		ready("FAULT", { maintenance: true }),
+		{ status: "unavailable" },
+		{ status: "unavailable" },
+		ready("BACKUP"),
+	];
+	const notifications = [];
+	const check = carpStatusMonitor(
+		async () => states.shift(),
+		async (...change) => notifications.push(change),
+	);
+	while (states.length) await check();
+	assert.deepEqual(notifications, [
+		["BACKUP", "MASTER"],
+		["MASTER", "MAINTENANCE"],
+		["MAINTENANCE", "UNAVAILABLE"],
+		["UNAVAILABLE", "BACKUP"],
+	]);
+});
 
 test("VRRP reports Keepalived priority independently from the requested priority", async (t) => {
 	const root = await mkdtemp(join(tmpdir(), "npm-vrrp-"));

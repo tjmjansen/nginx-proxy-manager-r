@@ -1,6 +1,12 @@
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setInterval } from "node:timers/promises";
+import { promisify } from "node:util";
+import { global as logger } from "../logger.js";
+
+const execFileAsync = promisify(execFile);
 
 const roles = new Set(["MASTER", "BACKUP", "FAULT", "STOP", "DELETED"]);
 const heartbeatMaxAge = 10000;
@@ -9,6 +15,45 @@ const maintenanceOffset = -254;
 
 export function isVrrpPriority(value) {
 	return Number.isInteger(value) && value >= 1 && value <= 254;
+}
+
+export function vrrpControlFromEnv() {
+	const basePriority = Number(process.env.NPM_VRRP_BASE_PRIORITY);
+	return process.env.NPM_VRRP_ENABLED === "true" && isVrrpPriority(basePriority)
+		? vrrpControl("/run/npm-vrrp-control", "/run/npm-vrrp-status", basePriority)
+		: null;
+}
+
+export function carpStatusMonitor(read, notify) {
+	let previous;
+	return async () => {
+		const status = await read();
+		const current = status.maintenance ? "MAINTENANCE" : (status.role ?? "UNAVAILABLE");
+		const before = previous;
+		previous = current;
+		if (before && before !== current) await notify(before, current);
+	};
+}
+
+export async function watchCarpEmail(signal) {
+	const control = vrrpControlFromEnv();
+	if (!control || !process.env.NPM_SMTP_HOST?.trim()) return;
+
+	const check = carpStatusMonitor(control.status, (before, current) =>
+		execFileAsync("/usr/local/bin/npm-sync", ["notify-carp", before, current], { signal, timeout: 12000 }),
+	);
+	try {
+		for await (const _ of setInterval(5000, undefined, { signal, ref: false })) {
+			try {
+				await check();
+			} catch (error) {
+				if (!signal.aborted)
+					logger.warn("CARP status notification failed", error.stderr?.trim() || error.message);
+			}
+		}
+	} catch (error) {
+		if (error.name !== "AbortError") logger.error("CARP status monitoring stopped", error.message);
+	}
 }
 
 export function vrrpControl(commandDir, statusDir, basePriority) {

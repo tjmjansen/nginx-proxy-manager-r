@@ -21,6 +21,7 @@ WORKDIR /src
 ADD https://github.com/ToYoNiX/nginx-proxy-manager-sync.git#7ef59fdc8039beca047fa8c759295df3b00dfc2c /src/
 COPY docker/npm-sync/upstream-services.patch /tmp/upstream-services.patch
 RUN git apply --recount /tmp/upstream-services.patch
+COPY docker/npm-sync/failure_email.go docker/npm-sync/failure_email_test.go cmd/npm-sync/
 COPY docker/npm-sync/upstream_client.go internal/npm/upstream_service.go
 COPY docker/npm-sync/primary_trust.go docker/npm-sync/primary_trust_test.go internal/npm/
 COPY docker/npm-sync/upstream_sync.go docker/npm-sync/upstream_sync_test.go internal/sync/

@@ -1,7 +1,7 @@
 import express from "express";
 import errs from "../lib/error.js";
 import jwtdecode from "../lib/express/jwt-decode.js";
-import { isVrrpPriority, vrrpControl } from "../lib/vrrp.js";
+import { isVrrpPriority, vrrpControlFromEnv } from "../lib/vrrp.js";
 
 const router = express.Router({ caseSensitive: true, strict: true });
 
@@ -14,11 +14,7 @@ router.use((_, res, next) => {
 });
 
 const enabled = process.env.NPM_VRRP_ENABLED === "true";
-const basePriority = Number(process.env.NPM_VRRP_BASE_PRIORITY);
-const control =
-	enabled && isVrrpPriority(basePriority)
-		? vrrpControl("/run/npm-vrrp-control", "/run/npm-vrrp-status", basePriority)
-		: null;
+const control = vrrpControlFromEnv();
 
 router.get("/", async (_, res) => {
 	res.send(control ? await control.status() : { status: enabled ? "unavailable" : "disabled" });
