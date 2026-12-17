@@ -22,7 +22,7 @@ describe('Per-path Access Lists', () => {
 
 	/**
 	 * Requests a path on the proxy host directly (bypassing squid)
-	 * and yields the HTTP status code and response body
+	 * and yields the HTTP status code, response headers, and body
 	 *
 	 * @param {string}  path
 	 * @param {object}  [creds]
@@ -31,12 +31,12 @@ describe('Per-path Access Lists', () => {
 	 */
 	const request = (path, creds) => {
 		const auth = creds ? `-u '${creds.username}:${creds.password}'` : '';
-		return cy.task('exec', { command: `curl --noproxy '*' -s -w '\n%{http_code}' ${auth} http://${domain}${path}` }, { log: false })
+		return cy.task('exec', { command: `curl --noproxy '*' -si ${auth} http://${domain}${path}` }, { log: false })
 			.then((result) => {
 				expect(result.exitCode).to.eq(0);
-				const lines = result.stdout.trim().split('\n');
-				const status = lines.pop();
-				return { status: status, body: lines.join('\n') };
+				const [head, ...body] = result.stdout.split(/\r?\n\r?\n/);
+				const status = head.split(' ')[1];
+				return { status, head, body: body.join('\n\n') };
 			});
 	};
 
@@ -177,6 +177,12 @@ describe('Per-path Access Lists', () => {
 
 	it('Should only accept the alpha credentials on /dashboard', () => {
 		expectStatus('/dashboard', null, '401');
+		request('/dashboard', null).then(({ head, body }) => {
+			expect(head).to.match(/^WWW-Authenticate: Basic realm=/mi);
+			expect(head).not.to.match(/^Server:/mi);
+			expect(body).to.contain('<h1>HTTP 401</h1>');
+			expect(body).not.to.match(/openresty/i);
+		});
 		expectStatus('/dashboard', beta, '401');
 		expectPage('/dashboard', alpha, 'this is the dashboard page');
 	});
