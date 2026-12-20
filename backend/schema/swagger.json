@@ -317,6 +317,10 @@
 				"$ref": "./paths/settings/settingID/put.json"
 			}
 		},
+		"/settings/tls": {
+			"get": { "$ref": "./paths/settings/tls/get.json" },
+			"put": { "$ref": "./paths/settings/tls/put.json" }
+		},
 		"/tokens": {
 			"get": {
 				"$ref": "./paths/tokens/get.json"

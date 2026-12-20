@@ -1,0 +1,20 @@
+{
+	"operationId": "updateTlsPolicy",
+	"summary": "Update the default incoming TLS policy",
+	"tags": ["settings"],
+	"security": [{ "bearerAuth": ["admin"] }],
+	"requestBody": {
+		"required": true,
+		"content": {
+			"application/json": { "schema": { "$ref": "../../../components/tls-policy.json" } }
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "Updated TLS policy",
+			"content": {
+				"application/json": { "schema": { "$ref": "../../../components/tls-policy.json" } }
+			}
+		}
+	}
+}

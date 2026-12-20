@@ -72,6 +72,7 @@ function Router() {
 							<Route path="/logs" element={<Logs />} />
 							<Route path="/settings" element={<Settings />} />
 							<Route path="/settings/server-headers" element={<Settings />} />
+							<Route path="/settings/tls" element={<Settings />} />
 							<Route path="/settings/vrrp" element={<Vrrp />} />
 							<Route path="/carp" element={<Vrrp />} />
 							<Route path="/npm-sync" element={<NpmSync />} />

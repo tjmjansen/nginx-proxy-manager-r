@@ -4,6 +4,7 @@ import internalSetting from "../internal/setting.js";
 import errs from "../lib/error.js";
 import jwtdecode from "../lib/express/jwt-decode.js";
 import { serverHeaderSettings } from "../lib/server-headers.js";
+import { tlsPolicySettings } from "../lib/tls-policy.js";
 import apiValidator from "../lib/validator/api.js";
 import validator from "../lib/validator/index.js";
 import { debug, express as logger } from "../logger.js";
@@ -16,6 +17,21 @@ const router = express.Router({
 });
 
 const serverHeaders = serverHeaderSettings("/data/nginx/server-headers.conf", internalNginx.reload);
+const tlsPolicy = tlsPolicySettings("/data/nginx/tls-policy.conf", internalNginx.reload);
+
+router
+	.route("/tls")
+	.options((_, res) => res.sendStatus(204))
+	.all(jwtdecode())
+	.get(async (_, res) => {
+		await res.locals.access.can("settings:get", "tls");
+		res.send(await tlsPolicy.get());
+	})
+	.put(async (req, res) => {
+		await res.locals.access.can("settings:update", "tls");
+		const policy = await apiValidator(getValidationSchema("/settings/tls", "put"), req.body);
+		res.send(await tlsPolicy.update(policy));
+	});
 
 router
 	.route("/server-headers")

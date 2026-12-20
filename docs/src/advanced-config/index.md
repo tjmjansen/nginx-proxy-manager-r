@@ -266,3 +266,58 @@ And you'll probably want to expose that port as well
 ```
 
 Then you'll be able to access admin UI at `http://localhost:8000`
+
+## Hybrid post-quantum TLS
+
+The **Settings → TLS security** page configures the default incoming policy for
+HTTPS hosts and TLS-terminating TCP streams. Automatic mode keeps OpenSSL's
+default groups. Classical-only mode excludes hybrid groups, and hybrid-required
+mode permits only TLS 1.3 with `X25519MLKEM768`. Clients without the selected
+protocol or group cannot connect. The policy does not change certificates,
+HTTPS upstream connections, or the direct admin TLS listener. Custom Nginx
+directives may override the inherited policy.
+
+NPM stores the policy in `/data/nginx/tls-policy.conf` and tests the Nginx
+configuration before reloading. If the test or reload fails, the previous
+policy is restored. On upgrade, the `ssl-ciphers.conf` include no longer sets
+protocol versions per server, allowing those servers to inherit the policy.
+With no saved policy, the current Nginx defaults are TLS 1.2 and TLS 1.3.
+This setting is local to the NPM instance. Keep the direct admin listener
+accessible when testing a restrictive policy; the UI is still available there
+even if older clients cannot connect through a managed HTTPS proxy host.
+
+When Nginx is linked against OpenSSL 3.5 or later, the default TLS 1.3 group list
+prefers `X25519MLKEM768`, which combines classical X25519 with post-quantum
+ML-KEM-768. Existing RSA and ECDSA certificates can be used with this key
+exchange; certificate signatures themselves remain classical. Clients without
+hybrid support can still negotiate classical TLS, including TLS 1.2.
+
+Check the OpenSSL version used by Nginx and the command-line client in the
+running NPM container (replace `npm` with your container name):
+
+```bash
+docker exec npm nginx -V
+docker exec npm openssl version
+docker exec npm openssl list -tls1_3 -tls-groups
+```
+
+To test a configured HTTPS proxy host directly against Nginx, run:
+
+```bash
+docker exec \
+  -e NPM_PQC_TEST_TARGET=127.0.0.1:443 \
+  -e NPM_PQC_TEST_SERVERNAME=app.example.com \
+  npm node --test /app/test/pqc-transport.test.js
+```
+
+Replace `app.example.com` with the proxy host's domain. For an HTTPS admin
+listener or a TLS-terminating TCP stream, change the target port and server
+name to match that listener. The test checks the default and hybrid-only TLS
+1.3 handshakes, plus the classical X25519 fallback. It tests key exchange,
+not certificate trust, and does not change any NPM configuration.
+
+Custom `ssl_ecdh_curve` or `ssl_conf_command Groups` directives can override
+the default group list. TLS connections to HTTPS upstreams can also negotiate
+hybrid key exchange if the upstream supports it; a plain HTTP upstream is not
+encrypted. Test that connection separately if you need post-quantum protection
+on both sides of the proxy.

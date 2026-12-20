@@ -1,0 +1,14 @@
+{
+	"operationId": "getTlsPolicy",
+	"summary": "Get the default incoming TLS policy",
+	"tags": ["settings"],
+	"security": [{ "bearerAuth": ["admin"] }],
+	"responses": {
+		"200": {
+			"description": "TLS policy",
+			"content": {
+				"application/json": { "schema": { "$ref": "../../../components/tls-policy.json" } }
+			}
+		}
+	}
+}

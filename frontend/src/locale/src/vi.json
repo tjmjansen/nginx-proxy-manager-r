@@ -857,6 +857,16 @@
 	"settings.server-headers.server": {
 		"defaultMessage": "Thêm tiêu đề Server vào phản hồi HTTP."
 	},
+	"settings.tls": { "defaultMessage": "Bảo mật TLS" },
+	"settings.tls.scope": { "defaultMessage": "Chính sách mặc định cho kết nối HTTPS đến và các luồng TCP kết thúc TLS. Chỉ thị Nginx tùy chỉnh có thể ghi đè chính sách này. Cổng quản trị trực tiếp và kết nối HTTPS đến máy chủ phía sau giữ nguyên thiết lập riêng." },
+	"settings.tls.minimum-version": { "defaultMessage": "Phiên bản TLS tối thiểu" },
+	"settings.tls.key-exchange": { "defaultMessage": "Trao đổi khóa TLS" },
+	"settings.tls.auto": { "defaultMessage": "Tự động (khuyến nghị)" },
+	"settings.tls.classical": { "defaultMessage": "Chỉ dùng thuật toán cổ điển" },
+	"settings.tls.required": { "defaultMessage": "Bắt buộc trao đổi khóa hậu lượng tử lai" },
+	"settings.tls.auto-description": { "defaultMessage": "Chế độ tự động sử dụng thiết lập mặc định của OpenSSL, bao gồm X25519MLKEM768 lai nếu được hỗ trợ. Các chứng chỉ RSA và ECDSA hiện có không thay đổi." },
+	"settings.tls.required-warning": { "defaultMessage": "Yêu cầu OpenSSL 3.5+ và TLS 1.3 với X25519MLKEM768. Máy khách không hỗ trợ nhóm này sẽ không thể kết nối." },
+	"settings.tls.version-warning": { "defaultMessage": "Máy khách chỉ hỗ trợ TLS 1.2 sẽ không thể kết nối." },
 	"setup.preamble": {
 		"defaultMessage": "Bắt đầu bằng cách tạo tài khoản quản trị viên."
 	},

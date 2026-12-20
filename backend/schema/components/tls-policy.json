@@ -1,0 +1,11 @@
+{
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["minimum_version", "key_exchange"],
+	"properties": {
+		"minimum_version": { "type": "string", "enum": ["TLSv1.2", "TLSv1.3"] },
+		"key_exchange": { "type": "string", "enum": ["auto", "classical", "hybrid-required"] }
+	},
+	"if": { "properties": { "key_exchange": { "const": "hybrid-required" } } },
+	"then": { "properties": { "minimum_version": { "const": "TLSv1.3" } } }
+}

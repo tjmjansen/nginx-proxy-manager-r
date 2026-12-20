@@ -857,6 +857,16 @@
 	"settings.server-headers.server": {
 		"defaultMessage": "Inclui o cabeçalho Server nas respostas HTTP."
 	},
+	"settings.tls": { "defaultMessage": "Segurança TLS" },
+	"settings.tls.scope": { "defaultMessage": "Política padrão para conexões HTTPS de entrada e fluxos TCP com terminação TLS. Diretivas personalizadas do Nginx podem substituí-la. A porta de administração direta e as conexões HTTPS aos servidores de destino mantêm suas próprias configurações." },
+	"settings.tls.minimum-version": { "defaultMessage": "Versão mínima do TLS" },
+	"settings.tls.key-exchange": { "defaultMessage": "Troca de chaves TLS" },
+	"settings.tls.auto": { "defaultMessage": "Automático (recomendado)" },
+	"settings.tls.classical": { "defaultMessage": "Somente clássica" },
+	"settings.tls.required": { "defaultMessage": "Troca de chaves pós-quântica híbrida obrigatória" },
+	"settings.tls.auto-description": { "defaultMessage": "O modo automático usa os padrões do OpenSSL, incluindo X25519MLKEM768 híbrido quando suportado. Os certificados RSA e ECDSA existentes não são alterados." },
+	"settings.tls.required-warning": { "defaultMessage": "Requer OpenSSL 3.5+ e TLS 1.3 com X25519MLKEM768. Clientes sem suporte a esse grupo não conseguirão se conectar." },
+	"settings.tls.version-warning": { "defaultMessage": "Clientes que suportam apenas TLS 1.2 não conseguirão se conectar." },
 	"setup.preamble": {
 		"defaultMessage": "Para começar, crie sua conta de administrador."
 	},

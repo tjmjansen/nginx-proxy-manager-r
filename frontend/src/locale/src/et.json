@@ -857,6 +857,16 @@
 	"settings.server-headers.server": {
 		"defaultMessage": "Lisab HTTP vastustele päise Server."
 	},
+	"settings.tls": { "defaultMessage": "TLS-i turvalisus" },
+	"settings.tls.scope": { "defaultMessage": "Sissetulevate HTTPS-ühenduste ja TLS-i lõpetavate TCP-voogude vaikereegel. Kohandatud Nginxi direktiivid võivad selle üle kirjutada. Otsene haldusport ja HTTPS-ühendused taustaserveritega säilitavad oma seaded." },
+	"settings.tls.minimum-version": { "defaultMessage": "Minimaalne TLS-i versioon" },
+	"settings.tls.key-exchange": { "defaultMessage": "TLS-i võtmevahetus" },
+	"settings.tls.auto": { "defaultMessage": "Automaatne (soovitatav)" },
+	"settings.tls.classical": { "defaultMessage": "Ainult klassikaline" },
+	"settings.tls.required": { "defaultMessage": "Hübriidne kvantkindel võtmevahetus on nõutav" },
+	"settings.tls.auto-description": { "defaultMessage": "Automaatrežiim kasutab OpenSSL-i vaikeseadeid, sealhulgas hübriidset X25519MLKEM768, kui see on toetatud. Olemasolevad RSA- ja ECDSA-sertifikaadid ei muutu." },
+	"settings.tls.required-warning": { "defaultMessage": "Nõuab OpenSSL 3.5+ ja TLS 1.3 koos X25519MLKEM768-ga. Seda rühma mittetoetavad kliendid ei saa ühendust luua." },
+	"settings.tls.version-warning": { "defaultMessage": "Ainult TLS 1.2 toetavad kliendid ei saa ühendust luua." },
 	"setup.preamble": {
 		"defaultMessage": "Alustuseks loo endale administraatori konto."
 	},

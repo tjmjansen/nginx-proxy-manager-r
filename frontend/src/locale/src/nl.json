@@ -818,6 +818,16 @@
 	"settings.server-headers.server": {
 		"defaultMessage": "Stuurt de Server-header mee in HTTP-antwoorden."
 	},
+	"settings.tls": { "defaultMessage": "TLS-beveiliging" },
+	"settings.tls.scope": { "defaultMessage": "Standaardbeleid voor inkomende HTTPS-verbindingen en TCP-streams met TLS-terminatie. Aangepaste Nginx-richtlijnen kunnen dit overschrijven. De directe beheerpoort en HTTPS-verbindingen naar backends behouden hun eigen instellingen." },
+	"settings.tls.minimum-version": { "defaultMessage": "Minimale TLS-versie" },
+	"settings.tls.key-exchange": { "defaultMessage": "TLS-sleuteluitwisseling" },
+	"settings.tls.auto": { "defaultMessage": "Automatisch (aanbevolen)" },
+	"settings.tls.classical": { "defaultMessage": "Alleen klassiek" },
+	"settings.tls.required": { "defaultMessage": "Hybride post-quantum verplicht" },
+	"settings.tls.auto-description": { "defaultMessage": "Automatisch gebruikt de OpenSSL-standaarden, inclusief hybride X25519MLKEM768 indien ondersteund. Bestaande RSA- en ECDSA-certificaten blijven ongewijzigd." },
+	"settings.tls.required-warning": { "defaultMessage": "Vereist OpenSSL 3.5+ en TLS 1.3 met X25519MLKEM768. Clients zonder deze groep kunnen geen verbinding maken." },
+	"settings.tls.version-warning": { "defaultMessage": "Clients die alleen TLS 1.2 ondersteunen kunnen geen verbinding maken." },
 	"setup.preamble": {
 		"defaultMessage": "Begin met het aanmaken van jouw beheerderaccount."
 	},
