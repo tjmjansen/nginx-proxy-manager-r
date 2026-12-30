@@ -27,9 +27,16 @@ const historyTable = "schema_migrations"
 // applied instead of run; every migration after it runs normally.
 const lastBaselineVersion = 20261221000001
 
+// The fork added upstream services to the v2 schema. Only databases with the
+// matching Knex migration may skip its equivalent Go migration.
+const (
+	knexUpstreamMigration = "20261211090000_upstream_services"
+	upstreamVersion       = 20261230000000
+)
+
 // knexMigrations is the complete Knex history of the last Node release (v2.17).
-// The Go schema starts from exactly this point, so a v2 database must have
-// all of these applied and nothing else.
+// The Go schema starts from exactly this point, so a v2 database must have all
+// of these applied, optionally with the known fork migration above.
 var knexMigrations = []string{
 	"20180618015850_initial",
 	"20180929054513_websockets",
@@ -106,12 +113,30 @@ func baselineKnex(sqlDB *sql.DB, engine string, m *polyschema.Migrator, files fs
 	if n > 0 {
 		return nil
 	}
-	if err := checkKnexHistory(sqlDB); err != nil {
+	hasUpstreams, err := checkKnexHistory(sqlDB)
+	if err != nil {
 		return err
+	}
+	if hasUpstreams {
+		if err := validateLegacyUpstreamSchema(sqlDB, engine); err != nil {
+			return err
+		}
 	}
 	parsed, err := polyschema.Load(files)
 	if err != nil {
 		return err
+	}
+	if hasUpstreams {
+		found := false
+		for _, f := range parsed {
+			if f.Version == upstreamVersion {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return errors.New("missing Go migration for legacy upstream services")
+		}
 	}
 	tx, err := sqlDB.Begin()
 	if err != nil {
@@ -123,8 +148,8 @@ func baselineKnex(sqlDB *sql.DB, engine string, m *polyschema.Migrator, files fs
 	}
 	now := time.Now().UTC()
 	for _, f := range parsed {
-		if f.Version > lastBaselineVersion {
-			break
+		if f.Version > lastBaselineVersion && !(hasUpstreams && f.Version == upstreamVersion) {
+			continue
 		}
 		if _, err := tx.Exec(insert, f.Version, f.Name, f.Checksum, now); err != nil {
 			return errors.Join(err, tx.Rollback())
@@ -149,22 +174,22 @@ func isKnexDatabase(sqlDB *sql.DB, engine string) (bool, error) {
 
 // checkKnexHistory refuses databases that aren't at the last Node release's
 // schema: the Go migrations can't bring an older v2 schema up to date.
-func checkKnexHistory(sqlDB *sql.DB) error {
+func checkKnexHistory(sqlDB *sql.DB) (bool, error) {
 	rows, err := sqlDB.Query("SELECT name FROM migrations")
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer func() { _ = rows.Close() }()
 	have := map[string]bool{}
 	for rows.Next() {
 		var name string
 		if err := rows.Scan(&name); err != nil {
-			return err
+			return false, err
 		}
 		have[strings.TrimSuffix(name, ".js")] = true
 	}
 	if err := rows.Err(); err != nil {
-		return err
+		return false, err
 	}
 	var missing []string
 	for _, name := range knexMigrations {
@@ -174,16 +199,18 @@ func checkKnexHistory(sqlDB *sql.DB) error {
 		delete(have, name)
 	}
 	if len(missing) > 0 {
-		return fmt.Errorf("this database is from an older Nginx Proxy Manager release and is missing migrations %s: "+
+		return false, fmt.Errorf("this database is from an older Nginx Proxy Manager release and is missing migrations %s: "+
 			"upgrade to v2.17 first, start it once so it migrates the database, then upgrade to this version",
 			strings.Join(missing, ", "))
 	}
+	hasUpstreams := have[knexUpstreamMigration]
+	delete(have, knexUpstreamMigration)
 	if len(have) > 0 {
 		unknown := slices.Sorted(maps.Keys(have))
-		return fmt.Errorf("this database has migrations this version does not know about (%s): "+
+		return false, fmt.Errorf("this database has migrations this version does not know about (%s): "+
 			"it was likely created by a newer or modified Nginx Proxy Manager", strings.Join(unknown, ", "))
 	}
-	return nil
+	return hasUpstreams, nil
 }
 
 func tableExists(sqlDB *sql.DB, engine, table string) (bool, error) {

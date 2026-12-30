@@ -1,7 +1,8 @@
 # Admin Interface
 server {
-	listen {{NPM_ADMIN_PORT}} default;
-	listen [::]:{{NPM_ADMIN_PORT}} default;
+	listen {{NPM_ADMIN_PORT}} {{NPM_ADMIN_SSL}} default;
+	listen [::]:{{NPM_ADMIN_PORT}} {{NPM_ADMIN_SSL}} default;
+	{{NPM_ADMIN_TLS_CONFIG}}
 
 	server_name nginxproxymanager;
 	root /app/frontend;

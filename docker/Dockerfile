@@ -49,7 +49,7 @@ COPY docker/scripts/install-s6.sh /tmp/install-s6.sh
 RUN /tmp/install-s6.sh "${TARGETPLATFORM}" \
 	&& rm -f /tmp/install-s6.sh
 
-EXPOSE 80 81 443
+EXPOSE 80 81 443 10443
 
 COPY --from=gobuild /out/npm /app/npm
 COPY --from=gobuild /out/regenerate-config /app/regenerate-config

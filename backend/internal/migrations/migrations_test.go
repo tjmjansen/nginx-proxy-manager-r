@@ -155,8 +155,11 @@ func TestUpFreshAndRepeat(t *testing.T) {
 	if err := Up(); err != nil {
 		t.Fatal(err)
 	}
-	if got := history(t, sqlDB); !slices.Equal(got, []int64{20261221000000, lastBaselineVersion}) {
+	if got := history(t, sqlDB); !slices.Equal(got, []int64{20261221000000, lastBaselineVersion, upstreamVersion}) {
 		t.Fatalf("history = %v", got)
+	}
+	if err := validateLegacyUpstreamSchema(sqlDB, "sqlite"); err != nil {
+		t.Fatal(err)
 	}
 	if err := up(sqlDB, "nope", embedded(t)); err == nil {
 		t.Fatal("expected unsupported driver error")
@@ -180,7 +183,7 @@ func TestUpgradeFromKnexMatchesFreshSchema(t *testing.T) {
 	if err := Up(); err != nil {
 		t.Fatal(err)
 	}
-	if got := history(t, legacy); !slices.Equal(got, []int64{20261221000000, lastBaselineVersion}) {
+	if got := history(t, legacy); !slices.Equal(got, []int64{20261221000000, lastBaselineVersion, upstreamVersion}) {
 		t.Fatalf("history = %v", got)
 	}
 	got := columns(t, legacy)
@@ -193,6 +196,9 @@ func TestUpgradeFromKnexMatchesFreshSchema(t *testing.T) {
 		if _, ok := want[table]; !ok {
 			t.Errorf("knex database has table %s that a fresh install lacks", table)
 		}
+	}
+	if err := validateLegacyUpstreamSchema(legacy, "sqlite"); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -213,7 +219,7 @@ func TestUpgradeFromKnexRunsLaterMigrations(t *testing.T) {
 		if _, err := sqlDB.Exec("SELECT later_col FROM proxy_host"); err != nil {
 			t.Fatalf("firstStart=%v: later migration did not run: %v", firstStart, err)
 		}
-		if got := history(t, sqlDB); len(got) != 3 || got[2] != 20991231000000 {
+		if got := history(t, sqlDB); len(got) != 4 || got[3] != 20991231000000 {
 			t.Fatalf("firstStart=%v: history = %v", firstStart, got)
 		}
 	}

@@ -1,0 +1,30 @@
+# Equivalent of the fork's 20261211090000_upstream_services Knex migration.
+# Existing fork databases with that migration are baselined, not replayed.
+operations:
+  - createTable:
+      name: upstream_service
+      columns:
+        - { name: id, type: string, length: 36, primaryKey: true, nullable: false }
+        - { name: name, type: string, length: 100, nullable: false }
+        - { name: scheme, type: string, length: 5, nullable: false }
+        - { name: zone_kb, type: integer, nullable: false }
+        - { name: connect_timeout, type: integer, nullable: false }
+        - { name: retry_on, type: text, nullable: false }
+        - { name: servers, type: text, nullable: false }
+
+  # SQLite cannot add a standalone foreign key. A nullable column with an
+  # inline reference works without rebuilding proxy_host. MySQL and Postgres
+  # accept both actions in one ALTER TABLE statement.
+  - sql:
+      sqlite: >-
+        ALTER TABLE proxy_host ADD COLUMN upstream_service_id VARCHAR(36)
+        REFERENCES upstream_service (id)
+      default: >-
+        ALTER TABLE proxy_host ADD COLUMN upstream_service_id VARCHAR(36),
+        ADD CONSTRAINT proxy_host_upstream_service_id_foreign
+        FOREIGN KEY (upstream_service_id) REFERENCES upstream_service (id)
+
+  - createIndex:
+      table: proxy_host
+      name: proxy_host_upstream_service_id_index
+      columns: [upstream_service_id]

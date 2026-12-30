@@ -17,11 +17,12 @@ func TestTableNames(t *testing.T) {
 		AccessListAuth{}.TableName(),
 		AccessListClient{}.TableName(),
 		Certificate{}.TableName(),
+		UpstreamService{}.TableName(),
 	}
 	want := []string{
 		"user", "auth", "user_permission", "setting", "audit_log",
 		"proxy_host", "redirection_host", "dead_host", "stream",
-		"access_list", "access_list_auth", "access_list_client", "certificate",
+		"access_list", "access_list_auth", "access_list_client", "certificate", "upstream_service",
 	}
 	if len(names) != len(want) {
 		t.Fatal(len(names))
