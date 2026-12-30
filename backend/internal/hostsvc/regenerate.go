@@ -16,6 +16,11 @@ import (
 // dryRun set it only reports what it would regenerate. It keeps going when one
 // host fails and returns the number of failures.
 func RegenerateAll(dryRun bool, logf func(format string, args ...any)) (int, error) {
+	upstreamMutation.Lock()
+	defer upstreamMutation.Unlock()
+	if err := regenerateUpstreams(dryRun, logf); err != nil {
+		return 0, err
+	}
 	failed := 0
 	steps := []func() (int, error){
 		func() (int, error) {

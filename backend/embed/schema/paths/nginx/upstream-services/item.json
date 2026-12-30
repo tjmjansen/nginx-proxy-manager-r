@@ -1,0 +1,60 @@
+{
+	"parameters": [
+		{
+			"in": "path",
+			"name": "serviceID",
+			"required": true,
+			"schema": {
+				"type": "string",
+				"pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+			}
+		}
+	],
+	"put": {
+		"operationId": "saveUpstreamService",
+		"summary": "Create or replace an upstream service by stable ID",
+		"security": [{ "bearerAuth": [] }],
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": { "$ref": "../../../components/upstream-service.json" }
+				}
+			}
+		},
+		"responses": {
+			"200": {
+				"description": "Saved upstream service",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": ["id", "name", "scheme", "zone_kb", "connect_timeout", "retry_on", "servers"],
+							"properties": {
+								"id": { "type": "string" },
+								"name": { "$ref": "../../../components/upstream-service.json#/properties/name" },
+								"scheme": { "$ref": "../../../components/upstream-service.json#/properties/scheme" },
+								"zone_kb": { "$ref": "../../../components/upstream-service.json#/properties/zone_kb" },
+								"connect_timeout": { "$ref": "../../../components/upstream-service.json#/properties/connect_timeout" },
+								"retry_on": { "$ref": "../../../components/upstream-service.json#/properties/retry_on" },
+								"servers": { "$ref": "../../../components/upstream-service.json#/properties/servers" }
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"delete": {
+		"operationId": "deleteUpstreamService",
+		"summary": "Delete an unused upstream service",
+		"security": [{ "bearerAuth": [] }],
+		"responses": {
+			"200": {
+				"description": "Upstream service deleted",
+				"content": { "application/json": { "schema": { "type": "boolean" } } }
+			},
+			"409": { "description": "A proxy host still references the upstream service" }
+		}
+	}
+}

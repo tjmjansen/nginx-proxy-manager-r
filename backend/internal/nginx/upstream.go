@@ -35,6 +35,31 @@ func UpstreamName(id string) (string, error) {
 	return "npm_upstream_" + strings.ReplaceAll(id, "-", "_"), nil
 }
 
+// IsDefaultProxyLocation recognises a prefix location that replaces location /.
+func IsDefaultProxyLocation(path string) bool {
+	path = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(path), "^~"))
+	return path == "/" || path == `"/"`
+}
+
+// Only derive the include filename from the validated ID, never use an
+// upstream_name supplied by an API caller or stored in a location's JSON.
+func bindUpstream(bindings map[string]any) error {
+	delete(bindings, "upstream_name")
+	if bindings["upstream_service_id"] == nil {
+		return nil
+	}
+	id, ok := bindings["upstream_service_id"].(string)
+	if !ok {
+		return UnsafeValue("Invalid upstream service ID")
+	}
+	name, err := UpstreamName(id)
+	if err != nil {
+		return UnsafeValue("Invalid upstream service ID")
+	}
+	bindings["upstream_name"] = name
+	return nil
+}
+
 func validUpstreamAddress(address string) bool {
 	if addr, err := netip.ParseAddr(address); err == nil {
 		return addr.Zone() == ""

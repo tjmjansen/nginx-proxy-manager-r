@@ -1,10 +1,13 @@
 import { IconSettings } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import cn from "classnames";
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { Field, Form } from "formik";
 import { type ReactNode, useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
+import type { ProxyLocation } from "src/api/backend";
+import { getUpstreamServices, upstreamServicesKey } from "src/api/backend/upstreamServices";
 import {
 	AccessField,
 	Button,
@@ -18,7 +21,7 @@ import {
 } from "src/components";
 import { FormModal } from "src/components/Form";
 import { useProxyHost, useSetProxyHost, useUser } from "src/hooks";
-import { T } from "src/locale";
+import { intl, T } from "src/locale";
 import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
 import { validateNumber, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
@@ -38,6 +41,12 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const isAdmin = currentUser?.roles?.includes("admin");
+	const upstreams = useQuery({ queryKey: upstreamServicesKey, queryFn: getUpstreamServices, enabled: !!isAdmin });
+	const hasDefaultForwarding =
+		!!data?.upstreamServiceId &&
+		data.forwardScheme === "http" &&
+		data.forwardHost === "127.0.0.1" &&
+		data.forwardPort === 80;
 
 	const onSubmit = async (values: any, { setSubmitting }: any) => {
 		if (isSubmitting) return;
@@ -48,7 +57,28 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 			id: id === "new" ? undefined : id,
 			...values,
 		};
-		payload.locations = (values.locations || []).filter((location: any) => location.path?.trim() !== "");
+		payload.locations = ((values.locations ?? []) as ProxyLocation[])
+			.filter(({ path }) => path?.trim())
+			.map(({ forwardScheme, forwardHost, forwardPort, ...location }) => {
+				if (location.upstreamServiceId) return location;
+				delete location.upstreamServiceId;
+				return {
+					...location,
+					forwardScheme: forwardScheme ?? "http",
+					forwardHost,
+					forwardPort: Number(forwardPort),
+				};
+			});
+		if (payload.upstreamServiceId) {
+			delete payload.forwardHost;
+			delete payload.forwardPort;
+			delete payload.forwardScheme;
+		}
+		if (!isAdmin || (!payload.upstreamServiceId && !data?.upstreamServiceId)) {
+			delete payload.upstreamServiceId;
+		} else if (!payload.upstreamServiceId) {
+			payload.upstreamServiceId = null;
+		}
 
 		if (!isAdmin) {
 			delete payload.advanced_config;
@@ -94,8 +124,9 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 							// Details tab
 							domainNames: data?.domainNames || [],
 							forwardScheme: data?.forwardScheme || "http",
-							forwardHost: data?.forwardHost || "",
-							forwardPort: data?.forwardPort || undefined,
+							forwardHost: hasDefaultForwarding ? "" : data?.forwardHost || "",
+							forwardPort: hasDefaultForwarding ? undefined : data?.forwardPort || undefined,
+							upstreamServiceId: data?.upstreamServiceId || "",
 							accessListId: data?.accessListId || 0,
 							cachingEnabled: data?.cachingEnabled || false,
 							blockExploits: data?.blockExploits || false,
@@ -116,7 +147,7 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 					}
 					onSubmit={onSubmit}
 				>
-					{({ onHide }) => (
+					{({ onHide, values }) => (
 						<Form>
 							<Modal.Header closeButton>
 								<Modal.Title>
@@ -186,101 +217,143 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 										<div className="tab-content">
 											<div className="tab-pane active show" id="tab-details" role="tabpanel">
 												<DomainNamesField isWildcardPermitted dnsProviderWildcardSupported />
-												<div className="row">
-													<div className="col-sm-3 col-md-3">
-														<Field name="forwardScheme">
-															{({ field, form }: any) => (
-																<div className="mb-3">
-																	<label
-																		className="form-label text-nowrap"
-																		htmlFor="forwardScheme"
-																	>
-																		<T id="host.forward-scheme" />
-																	</label>
-																	<select
-																		id="forwardScheme"
-																		className={`form-control ${form.errors.forwardScheme && form.touched.forwardScheme ? "is-invalid" : ""}`}
-																		required
-																		{...field}
-																	>
-																		<option value="http">http</option>
-																		<option value="https">https</option>
-																	</select>
-																	{form.errors.forwardScheme ? (
-																		<div className="invalid-feedback">
-																			{form.errors.forwardScheme &&
-																			form.touched.forwardScheme
-																				? form.errors.forwardScheme
-																				: null}
-																		</div>
-																	) : null}
-																</div>
-															)}
+												{isAdmin && (
+													<div className="mb-3">
+														<label htmlFor="upstreamServiceId" className="form-label">
+															<T id="upstream.target" />
+														</label>
+														<Field
+															as="select"
+															name="upstreamServiceId"
+															id="upstreamServiceId"
+															className="form-select"
+														>
+															<option value="">
+																{intl.formatMessage({ id: "upstream.single-backend" })}
+															</option>
+															{values.upstreamServiceId &&
+																!upstreams.data?.some(
+																	({ id }) => id === values.upstreamServiceId,
+																) && (
+																	<option value={values.upstreamServiceId}>
+																		{data.upstreamService?.name ||
+																			values.upstreamServiceId}
+																	</option>
+																)}
+															{upstreams.data?.map(({ id, name }) => (
+																<option key={id} value={id}>
+																	{name}
+																</option>
+															))}
 														</Field>
+														{upstreams.isError && (
+															<div className="text-danger">{upstreams.error.message}</div>
+														)}
 													</div>
-													<div className="col-sm-5 col-md-5">
-														<Field name="forwardHost" validate={validateString(1, 255)}>
-															{({ field, form }: any) => (
-																<div className="mb-3">
-																	<label
-																		className="form-label text-nowrap"
-																		htmlFor="forwardHost"
-																	>
-																		<T id="proxy-host.forward-host" />
-																	</label>
-																	<input
-																		id="forwardHost"
-																		type="text"
-																		className={`form-control ${form.errors.forwardHost && form.touched.forwardHost ? "is-invalid" : ""}`}
-																		required
-																		placeholder="example.com"
-																		{...field}
-																	/>
-																	{form.errors.forwardHost ? (
-																		<div className="invalid-feedback">
-																			{form.errors.forwardHost &&
-																			form.touched.forwardHost
-																				? form.errors.forwardHost
-																				: null}
-																		</div>
-																	) : null}
-																</div>
-															)}
-														</Field>
+												)}
+												{!isAdmin && values.upstreamServiceId && (
+													<p>{data.upstreamService?.name || <T id="upstream-services" />}</p>
+												)}
+												{!values.upstreamServiceId && (
+													<div className="row">
+														<div className="col-sm-3 col-md-3">
+															<Field name="forwardScheme">
+																{({ field, form }: any) => (
+																	<div className="mb-3">
+																		<label
+																			className="form-label text-nowrap"
+																			htmlFor="forwardScheme"
+																		>
+																			<T id="host.forward-scheme" />
+																		</label>
+																		<select
+																			id="forwardScheme"
+																			className={`form-control ${form.errors.forwardScheme && form.touched.forwardScheme ? "is-invalid" : ""}`}
+																			required
+																			{...field}
+																		>
+																			<option value="http">http</option>
+																			<option value="https">https</option>
+																		</select>
+																		{form.errors.forwardScheme ? (
+																			<div className="invalid-feedback">
+																				{form.errors.forwardScheme &&
+																				form.touched.forwardScheme
+																					? form.errors.forwardScheme
+																					: null}
+																			</div>
+																		) : null}
+																	</div>
+																)}
+															</Field>
+														</div>
+														<div className="col-sm-5 col-md-5">
+															<Field name="forwardHost" validate={validateString(1, 255)}>
+																{({ field, form }: any) => (
+																	<div className="mb-3">
+																		<label
+																			className="form-label text-nowrap"
+																			htmlFor="forwardHost"
+																		>
+																			<T id="proxy-host.forward-host" />
+																		</label>
+																		<input
+																			id="forwardHost"
+																			type="text"
+																			className={`form-control ${form.errors.forwardHost && form.touched.forwardHost ? "is-invalid" : ""}`}
+																			required
+																			placeholder="example.com"
+																			{...field}
+																		/>
+																		{form.errors.forwardHost ? (
+																			<div className="invalid-feedback">
+																				{form.errors.forwardHost &&
+																				form.touched.forwardHost
+																					? form.errors.forwardHost
+																					: null}
+																			</div>
+																		) : null}
+																	</div>
+																)}
+															</Field>
+														</div>
+														<div className="col-sm-4 col-md-4">
+															<Field
+																name="forwardPort"
+																validate={validateNumber(1, 65535)}
+															>
+																{({ field, form }: any) => (
+																	<div className="mb-3">
+																		<label
+																			className="form-label text-nowrap"
+																			htmlFor="forwardPort"
+																		>
+																			<T id="host.forward-port" />
+																		</label>
+																		<input
+																			id="forwardPort"
+																			type="number"
+																			min={1}
+																			max={65535}
+																			className={`form-control ${form.errors.forwardPort && form.touched.forwardPort ? "is-invalid" : ""}`}
+																			required
+																			placeholder="eg: 8081"
+																			{...field}
+																		/>
+																		{form.errors.forwardPort ? (
+																			<div className="invalid-feedback">
+																				{form.errors.forwardPort &&
+																				form.touched.forwardPort
+																					? form.errors.forwardPort
+																					: null}
+																			</div>
+																		) : null}
+																	</div>
+																)}
+															</Field>
+														</div>
 													</div>
-													<div className="col-sm-4 col-md-4">
-														<Field name="forwardPort" validate={validateNumber(1, 65535)}>
-															{({ field, form }: any) => (
-																<div className="mb-3">
-																	<label
-																		className="form-label text-nowrap"
-																		htmlFor="forwardPort"
-																	>
-																		<T id="host.forward-port" />
-																	</label>
-																	<input
-																		id="forwardPort"
-																		type="number"
-																		min={1}
-																		max={65535}
-																		className={`form-control ${form.errors.forwardPort && form.touched.forwardPort ? "is-invalid" : ""}`}
-																		required
-																		placeholder="eg: 8081"
-																		{...field}
-																	/>
-																	{form.errors.forwardPort ? (
-																		<div className="invalid-feedback">
-																			{form.errors.forwardPort &&
-																			form.touched.forwardPort
-																				? form.errors.forwardPort
-																				: null}
-																		</div>
-																	) : null}
-																</div>
-															)}
-														</Field>
-													</div>
-												</div>
+												)}
 												<AccessField />
 												<div className="my-3">
 													<h4 className="py-2">
@@ -363,6 +436,7 @@ const ProxyHostModal = EasyModal.create(({ id, visible, remove }: Props) => {
 												<LocationsFields
 													initialValues={data?.locations || []}
 													allowAdvanced={!!isAdmin}
+													upstreamServices={isAdmin ? (upstreams.data ?? []) : undefined}
 												/>
 											</div>
 											<div className="tab-pane" id="tab-ssl" role="tabpanel">

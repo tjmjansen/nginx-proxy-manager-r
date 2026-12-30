@@ -31,6 +31,7 @@ vi.mock("src/pages/Setup", () => ({
 	),
 }));
 vi.mock("src/pages/Nginx/ProxyHosts", () => ({ default: () => <h1>Proxy hosts</h1> }));
+vi.mock("src/pages/Nginx/UpstreamServices", () => ({ default: () => <h1>Upstream services</h1> }));
 
 describe("Router", () => {
 	beforeEach(() => {
@@ -77,6 +78,7 @@ describe("Router", () => {
 	it.each([
 		["/", "Dashboard"],
 		["/nginx/proxy", "Proxy hosts"],
+		["/nginx/upstreams", "Upstream services"],
 		["/unknown", "Not found"],
 	])("preserves the existing route for %s", async (path, heading) => {
 		window.history.replaceState(null, "", path);

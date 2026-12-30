@@ -854,6 +854,57 @@
 	"update-available": {
 		"defaultMessage": "Update Available: {latestVersion}"
 	},
+	"upstream-services": {
+		"defaultMessage": "Upstream Services"
+	},
+	"upstream.add": {
+		"defaultMessage": "Add upstream service"
+	},
+	"upstream.add-server": {
+		"defaultMessage": "Add server"
+	},
+	"upstream.address": {
+		"defaultMessage": "Hostname or IP address"
+	},
+	"upstream.backup": {
+		"defaultMessage": "Backup"
+	},
+	"upstream.connect-timeout": {
+		"defaultMessage": "Connect timeout (s)"
+	},
+	"upstream.delete-confirm": {
+		"defaultMessage": "Delete upstream service {name}?"
+	},
+	"upstream.empty": {
+		"defaultMessage": "No upstream services have been configured."
+	},
+	"upstream.fail-timeout": {
+		"defaultMessage": "Fail timeout (s)"
+	},
+	"upstream.max-fails": {
+		"defaultMessage": "Max failures"
+	},
+	"upstream.retry-error": {
+		"defaultMessage": "Connection error"
+	},
+	"upstream.retry-on": {
+		"defaultMessage": "Try the next server on"
+	},
+	"upstream.retry-timeout": {
+		"defaultMessage": "Timeout"
+	},
+	"upstream.servers": {
+		"defaultMessage": "Servers"
+	},
+	"upstream.single-backend": {
+		"defaultMessage": "Single backend"
+	},
+	"upstream.target": {
+		"defaultMessage": "Proxy destination"
+	},
+	"upstream.zone": {
+		"defaultMessage": "Shared memory (KB)"
+	},
 	"user": {
 		"defaultMessage": "User"
 	},

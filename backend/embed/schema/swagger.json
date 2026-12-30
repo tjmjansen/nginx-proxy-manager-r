@@ -160,6 +160,12 @@
 				"$ref": "./paths/nginx/certificates/certID/upload/post.json"
 			}
 		},
+		"/nginx/upstream-services": {
+			"$ref": "./paths/nginx/upstream-services/collection.json"
+		},
+		"/nginx/upstream-services/{serviceID}": {
+			"$ref": "./paths/nginx/upstream-services/item.json"
+		},
 		"/nginx/proxy-hosts": {
 			"get": {
 				"$ref": "./paths/nginx/proxy-hosts/get.json"

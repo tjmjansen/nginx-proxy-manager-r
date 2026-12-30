@@ -88,3 +88,37 @@ func TestRenderUpstreamRejectsUnsafeConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderUpstreamProxyHostLocations(t *testing.T) {
+	service := upstreamFixture()
+	name, err := UpstreamName(service.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := map[string]any{
+		"id": 1, "enabled": true, "domain_names": []string{"upstream.example.test"},
+		"forward_scheme": "http", "forward_host": "127.0.0.1", "forward_port": 80,
+		"allow_websocket_upgrade": true, "upstream_service_id": service.ID,
+		"upstream_name": "../../evil",
+		"locations": []map[string]any{
+			{"path": "/api", "upstream_service_id": service.ID, "upstream_name": "../../evil"},
+			{"path": "/single", "forward_host": "127.0.0.1", "forward_scheme": "http", "forward_port": 8080, "upstream_name": name},
+		},
+	}
+	out, err := Render("proxy_host", host)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(out, name+".location;") != 2 || strings.Contains(out, "../../evil") || !strings.Contains(out, "proxy_pass       http://127.0.0.1:8080") {
+		t.Fatalf("incorrect upstream/direct location rendering:\n%s", out)
+	}
+	host["locations"] = []map[string]any{{"path": `^~ "/"`, "upstream_service_id": service.ID}}
+	out, err = Render("proxy_host", host)
+	if err != nil || strings.Count(out, name+".location;") != 1 || strings.Contains(out, "location / {") {
+		t.Fatalf("custom default location: %s %v", out, err)
+	}
+	host["locations"] = []map[string]any{{"path": "/api", "upstream_service_id": "../../evil"}}
+	if _, err := Render("proxy_host", host); err == nil {
+		t.Fatal("an unsafe upstream ID must be rejected")
+	}
+}

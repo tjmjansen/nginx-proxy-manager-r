@@ -300,6 +300,16 @@ func locationMaps(in *[]LocationInput) []map[string]any {
 			"forward_host":   loc.ForwardHost,
 			"forward_port":   loc.ForwardPort,
 		}
+		if loc.ID != nil {
+			m["id"] = *loc.ID
+		}
+		if loc.UpstreamServiceID != nil {
+			m[colUpstreamServiceID] = *loc.UpstreamServiceID
+			// These values are not used in an upstream location.
+			delete(m, "forward_scheme")
+			delete(m, "forward_host")
+			delete(m, "forward_port")
+		}
 		if loc.ForwardPath != "" {
 			m["forward_path"] = loc.ForwardPath
 		}
@@ -346,12 +356,15 @@ func validateLocations(locs []map[string]any) error {
 		if !nginx.IsValid("locationPath", path) {
 			return errs.Validation("location path " + path + " is not allowed")
 		}
+		if fp, ok := loc["forward_path"].(string); ok && fp != "" && !nginx.IsTokenSafe(fp) {
+			return errs.Validation("location forward path is not allowed")
+		}
+		if loc[colUpstreamServiceID] != nil {
+			continue
+		}
 		host, _ := loc["forward_host"].(string)
 		if err := validateForwardHost(host); err != nil {
 			return err
-		}
-		if fp, ok := loc["forward_path"].(string); ok && fp != "" && !nginx.IsTokenSafe(fp) {
-			return errs.Validation("location forward path is not allowed")
 		}
 		switch port := loc["forward_port"].(type) {
 		case int:

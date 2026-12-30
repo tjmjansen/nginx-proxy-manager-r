@@ -19,6 +19,17 @@ type accessKey struct{}
 
 // RegisterHosts is exported.
 func RegisterHosts(r chi.Router) {
+	r.Route("/nginx/upstream-services", func(r chi.Router) {
+		r.Use(requireAccess)
+		r.Options("/", noContent)
+		r.Get("/", listUpstreams)
+		r.Post("/", createUpstream)
+		r.Route("/{service_id}", func(r chi.Router) {
+			r.Options("/", noContent)
+			r.Put("/", saveUpstream)
+			r.Delete("/", deleteUpstream)
+		})
+	})
 	r.Route("/nginx/proxy-hosts", func(r chi.Router) {
 		r.Use(requireAccess)
 		r.Options("/", noContent)

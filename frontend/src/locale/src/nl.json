@@ -809,6 +809,57 @@
 	"update-available": {
 		"defaultMessage": "Update beschikbaar: {latestVersion}"
 	},
+	"upstream-services": {
+		"defaultMessage": "Upstreamservices"
+	},
+	"upstream.add": {
+		"defaultMessage": "Upstreamservice toevoegen"
+	},
+	"upstream.add-server": {
+		"defaultMessage": "Server toevoegen"
+	},
+	"upstream.address": {
+		"defaultMessage": "Hostnaam of IP-adres"
+	},
+	"upstream.backup": {
+		"defaultMessage": "Reserve"
+	},
+	"upstream.connect-timeout": {
+		"defaultMessage": "Verbindingstime-out (s)"
+	},
+	"upstream.delete-confirm": {
+		"defaultMessage": "Upstreamservice {name} verwijderen?"
+	},
+	"upstream.empty": {
+		"defaultMessage": "Er zijn geen upstreamservices geconfigureerd."
+	},
+	"upstream.fail-timeout": {
+		"defaultMessage": "Fouttime-out (s)"
+	},
+	"upstream.max-fails": {
+		"defaultMessage": "Maximaal aantal fouten"
+	},
+	"upstream.retry-error": {
+		"defaultMessage": "Verbindingsfout"
+	},
+	"upstream.retry-on": {
+		"defaultMessage": "Probeer de volgende server bij"
+	},
+	"upstream.retry-timeout": {
+		"defaultMessage": "Time-out"
+	},
+	"upstream.servers": {
+		"defaultMessage": "Servers"
+	},
+	"upstream.single-backend": {
+		"defaultMessage": "Enkele backend"
+	},
+	"upstream.target": {
+		"defaultMessage": "Proxybestemming"
+	},
+	"upstream.zone": {
+		"defaultMessage": "Gedeeld geheugen (KB)"
+	},
 	"user": {
 		"defaultMessage": "Gebruiker"
 	},

@@ -854,6 +854,57 @@
 	"update-available": {
 		"defaultMessage": "Uuendus saadaval: {latestVersion}"
 	},
+	"upstream-services": {
+		"defaultMessage": "Tagaserverite teenused"
+	},
+	"upstream.add": {
+		"defaultMessage": "Lisa tagaserverite teenus"
+	},
+	"upstream.add-server": {
+		"defaultMessage": "Lisa server"
+	},
+	"upstream.address": {
+		"defaultMessage": "Hostinimi või IP-aadress"
+	},
+	"upstream.backup": {
+		"defaultMessage": "Varuserver"
+	},
+	"upstream.connect-timeout": {
+		"defaultMessage": "Ühenduse ajalõpp (s)"
+	},
+	"upstream.delete-confirm": {
+		"defaultMessage": "Kas kustutada tagaserverite teenus {name}?"
+	},
+	"upstream.empty": {
+		"defaultMessage": "Ühtegi tagaserverite teenust pole seadistatud."
+	},
+	"upstream.fail-timeout": {
+		"defaultMessage": "Tõrke ajalõpp (s)"
+	},
+	"upstream.max-fails": {
+		"defaultMessage": "Suurim tõrgete arv"
+	},
+	"upstream.retry-error": {
+		"defaultMessage": "Ühenduse tõrge"
+	},
+	"upstream.retry-on": {
+		"defaultMessage": "Proovi järgmist serverit järgmistel juhtudel"
+	},
+	"upstream.retry-timeout": {
+		"defaultMessage": "Ajalõpp"
+	},
+	"upstream.servers": {
+		"defaultMessage": "Serverid"
+	},
+	"upstream.single-backend": {
+		"defaultMessage": "Üks tagaserver"
+	},
+	"upstream.target": {
+		"defaultMessage": "Puhverserveri sihtkoht"
+	},
+	"upstream.zone": {
+		"defaultMessage": "Ühismälu (KB)"
+	},
 	"user": {
 		"defaultMessage": "Kasutaja"
 	},

@@ -31,16 +31,19 @@ func (c *CertificateRef) UnmarshalJSON(b []byte) error {
 }
 
 type LocationInput struct {
-	Path           string  `json:"path"`
-	ForwardScheme  string  `json:"forward_scheme"`
-	ForwardHost    string  `json:"forward_host"`
-	ForwardPort    int     `json:"forward_port"`
-	ForwardPath    string  `json:"forward_path"`
-	AdvancedConfig *string `json:"advanced_config"`
-	AccessListID   *uint   `json:"access_list_id"`
+	ID                *int    `json:"id,omitempty"`
+	Path              string  `json:"path"`
+	ForwardScheme     string  `json:"forward_scheme"`
+	ForwardHost       string  `json:"forward_host"`
+	ForwardPort       int     `json:"forward_port"`
+	ForwardPath       string  `json:"forward_path"`
+	UpstreamServiceID *string `json:"upstream_service_id"`
+	AdvancedConfig    *string `json:"advanced_config"`
+	AccessListID      *uint   `json:"access_list_id"`
 }
 
 type ProxyInput struct {
+	UpstreamService       UpstreamRef      `json:"upstream_service_id,omitzero"`
 	DomainNames           *[]string        `json:"domain_names"`
 	ForwardScheme         *string          `json:"forward_scheme"`
 	ForwardHost           *string          `json:"forward_host"`
@@ -59,6 +62,24 @@ type ProxyInput struct {
 	HSTSSubdomains        *bool            `json:"hsts_subdomains"`
 	TrustForwardedProto   *bool            `json:"trust_forwarded_proto"`
 	AccessListID          *uint            `json:"access_list_id"`
+}
+
+// UpstreamRef distinguishes a missing field (keep the target) from null
+// (switch to a single backend).
+type UpstreamRef struct {
+	Set bool
+	ID  *string
+}
+
+// UnmarshalJSON records whether the field was supplied.
+func (u *UpstreamRef) UnmarshalJSON(b []byte) error {
+	u.Set = true
+	return json.Unmarshal(b, &u.ID)
+}
+
+// MarshalJSON encodes the service ID in its API representation.
+func (u UpstreamRef) MarshalJSON() ([]byte, error) {
+	return json.Marshal(u.ID)
 }
 
 type RedirectionInput struct {

@@ -41,6 +41,19 @@
 		"domain_names": {
 			"$ref": "../common.json#/properties/domain_names"
 		},
+		"upstream_service_id": {
+			"type": ["string", "null"],
+			"pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+			"description": "Upstream service UUID; null selects a single backend"
+		},
+		"upstream_service": {
+			"type": ["object", "null"],
+			"properties": {
+				"id": { "type": "string" },
+				"name": { "type": "string" }
+			},
+			"required": ["id", "name"]
+		},
 		"forward_host": {
 			"type": "string",
 			"minLength": 1,
@@ -101,7 +114,11 @@
 			"minItems": 0,
 			"items": {
 				"type": "object",
-				"required": ["forward_scheme", "forward_host", "forward_port", "path"],
+				"required": ["path"],
+				"anyOf": [
+					{ "required": ["forward_scheme", "forward_host", "forward_port"] },
+					{ "required": ["upstream_service_id"], "properties": { "upstream_service_id": { "type": "string" } } }
+				],
 				"additionalProperties": false,
 				"properties": {
 					"id": {
@@ -111,6 +128,9 @@
 						"type": "string",
 						"minLength": 1,
 						"pattern": "^(?!(?:=|~\\*?|\\^~)$)(?:(?:=|~\\*?|\\^~) +)?(?:\"(?:[^\"\\\\\\p{Cc}]|\\\\[^\\p{Cc}])+\"|(?:[^\\s\\p{Cc};{}\"'#\\\\]|\\\\[^\\s\\p{Cc}])+)$"
+					},
+					"upstream_service_id": {
+						"$ref": "#/properties/upstream_service_id"
 					},
 					"forward_scheme": {
 						"$ref": "#/properties/forward_scheme"

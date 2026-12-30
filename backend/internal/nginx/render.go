@@ -73,6 +73,16 @@ func Render(hostType string, host any) (string, error) {
 	if err := loadRelations(nice, bindings); err != nil {
 		return "", err
 	}
+	if nice == "proxy_host" {
+		if err := bindUpstream(bindings); err != nil {
+			return "", err
+		}
+		for _, loc := range sliceOf(bindings["locations"]) {
+			if err := bindUpstream(loc); err != nil {
+				return "", err
+			}
+		}
+	}
 	if err := AssertHostRenderable(nice, bindings); err != nil {
 		return "", err
 	}
@@ -230,7 +240,7 @@ func prepareHost(hostType string, host map[string]any) {
 		}
 	}
 	for _, loc := range sliceOf(host["locations"]) {
-		if loc["path"] == "/" {
+		if path, _ := loc["path"].(string); IsDefaultProxyLocation(path) {
 			host["use_default_location"] = false
 		}
 	}

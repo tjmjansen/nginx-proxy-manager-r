@@ -854,6 +854,57 @@
 	"update-available": {
 		"defaultMessage": "Atualização Disponível: {latestVersion}"
 	},
+	"upstream-services": {
+		"defaultMessage": "Serviços upstream"
+	},
+	"upstream.add": {
+		"defaultMessage": "Adicionar serviço upstream"
+	},
+	"upstream.add-server": {
+		"defaultMessage": "Adicionar servidor"
+	},
+	"upstream.address": {
+		"defaultMessage": "Nome do host ou endereço IP"
+	},
+	"upstream.backup": {
+		"defaultMessage": "Servidor reserva"
+	},
+	"upstream.connect-timeout": {
+		"defaultMessage": "Tempo limite de conexão (s)"
+	},
+	"upstream.delete-confirm": {
+		"defaultMessage": "Excluir o serviço upstream {name}?"
+	},
+	"upstream.empty": {
+		"defaultMessage": "Nenhum serviço upstream foi configurado."
+	},
+	"upstream.fail-timeout": {
+		"defaultMessage": "Tempo limite de falha (s)"
+	},
+	"upstream.max-fails": {
+		"defaultMessage": "Número máximo de falhas"
+	},
+	"upstream.retry-error": {
+		"defaultMessage": "Erro de conexão"
+	},
+	"upstream.retry-on": {
+		"defaultMessage": "Tentar o próximo servidor em caso de"
+	},
+	"upstream.retry-timeout": {
+		"defaultMessage": "Tempo limite excedido"
+	},
+	"upstream.servers": {
+		"defaultMessage": "Servidores"
+	},
+	"upstream.single-backend": {
+		"defaultMessage": "Backend único"
+	},
+	"upstream.target": {
+		"defaultMessage": "Destino do proxy"
+	},
+	"upstream.zone": {
+		"defaultMessage": "Memória compartilhada (KB)"
+	},
 	"user": {
 		"defaultMessage": "Usuário"
 	},

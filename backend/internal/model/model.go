@@ -86,6 +86,7 @@ type ProxyHost struct {
 	DomainNames           types.JSONStrings `gorm:"column:domain_names" json:"domain_names"`
 	ForwardHost           string            `gorm:"column:forward_host" json:"forward_host"`
 	ForwardPort           int               `gorm:"column:forward_port" json:"forward_port"`
+	UpstreamServiceID     *string           `gorm:"column:upstream_service_id" json:"upstream_service_id"`
 	AccessListID          uint              `gorm:"column:access_list_id" json:"access_list_id"`
 	CertificateID         uint              `gorm:"column:certificate_id" json:"certificate_id"`
 	SSLForced             types.BoolInt     `gorm:"column:ssl_forced" json:"ssl_forced"`
@@ -102,6 +103,7 @@ type ProxyHost struct {
 	HSTSSubdomains        types.BoolInt     `gorm:"column:hsts_subdomains" json:"hsts_subdomains"`
 	TrustForwardedProto   types.BoolInt     `gorm:"column:trust_forwarded_proto" json:"trust_forwarded_proto"`
 	Owner                 *User             `gorm:"foreignKey:OwnerUserID" json:"owner,omitempty"`
+	UpstreamService       *UpstreamSummary  `gorm:"foreignKey:UpstreamServiceID;references:ID" json:"upstream_service"`
 	AccessList            *AccessList       `gorm:"foreignKey:AccessListID" json:"access_list,omitempty"`
 	Certificate           *Certificate      `gorm:"foreignKey:CertificateID" json:"certificate,omitempty"`
 }

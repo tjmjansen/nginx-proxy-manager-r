@@ -60,4 +60,17 @@ describe("FormModal local drafts", () => {
 		expect(window.confirm).toHaveBeenCalledOnce();
 		expect(onHide).not.toHaveBeenCalled();
 	});
+
+	it("hides single-backend fields when an upstream is selected for a location", () => {
+		renderDraft(
+			{ locations: [] },
+			<LocationsFields initialValues={[]} upstreamServices={[{ id: "service-1", name: "Shared backend" }]} />,
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Add Location" }));
+		const select = screen.getByLabelText("Proxy destination");
+		fireEvent.change(select, { target: { value: "service-1" } });
+		expect(screen.queryByPlaceholderText("eg: 10.0.0.1/path/")).toBeNull();
+		fireEvent.change(select, { target: { value: "" } });
+		expect(screen.getByPlaceholderText("eg: 10.0.0.1/path/")).toBeTruthy();
+	});
 });

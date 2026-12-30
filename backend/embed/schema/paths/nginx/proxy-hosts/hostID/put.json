@@ -35,6 +35,9 @@
 						"domain_names": {
 							"$ref": "../../../../components/proxy-host-object.json#/properties/domain_names"
 						},
+						"upstream_service_id": {
+							"$ref": "../../../../components/proxy-host-object.json#/properties/upstream_service_id"
+						},
 						"forward_scheme": {
 							"$ref": "../../../../components/proxy-host-object.json#/properties/forward_scheme"
 						},

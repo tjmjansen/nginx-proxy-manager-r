@@ -17,15 +17,17 @@
 				"schema": {
 					"type": "object",
 					"additionalProperties": false,
-					"required": [
-						"domain_names",
-						"forward_scheme",
-						"forward_host",
-						"forward_port"
+					"required": ["domain_names"],
+					"anyOf": [
+						{ "required": ["forward_scheme", "forward_host", "forward_port"] },
+						{ "required": ["upstream_service_id"], "properties": { "upstream_service_id": { "type": "string" } } }
 					],
 					"properties": {
 						"domain_names": {
 							"$ref": "../../../components/proxy-host-object.json#/properties/domain_names"
+						},
+						"upstream_service_id": {
+							"$ref": "../../../components/proxy-host-object.json#/properties/upstream_service_id"
 						},
 						"forward_scheme": {
 							"$ref": "../../../components/proxy-host-object.json#/properties/forward_scheme"

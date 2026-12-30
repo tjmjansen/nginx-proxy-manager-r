@@ -19,6 +19,24 @@ func CreateProxyHost(a *access.Access, in ProxyInput) (*model.ProxyHost, error) 
 	if err := a.Can("proxy_hosts:create"); err != nil {
 		return nil, err
 	}
+	upstreamMutation.Lock()
+	defer upstreamMutation.Unlock()
+	locs := locationMaps(in.Locations)
+	upstreamID, err := assertProxyTarget(a, in, locs, nil)
+	if err != nil {
+		return nil, err
+	}
+	if upstreamID != nil {
+		if in.ForwardScheme == nil {
+			in.ForwardScheme = new(schemeHTTP)
+		}
+		if in.ForwardHost == nil {
+			in.ForwardHost = new("127.0.0.1")
+		}
+		if in.ForwardPort == nil {
+			in.ForwardPort = new(80)
+		}
+	}
 	if in.DomainNames == nil || in.ForwardScheme == nil || in.ForwardHost == nil || in.ForwardPort == nil {
 		return nil, errs.Validation("domain_names, forward_scheme, forward_host and forward_port are required")
 	}
@@ -35,7 +53,6 @@ func CreateProxyHost(a *access.Access, in ProxyInput) (*model.ProxyHost, error) 
 	if err := validatePort(*in.ForwardPort); err != nil {
 		return nil, err
 	}
-	locs := locationMaps(in.Locations)
 	if err := validateLocations(locs); err != nil {
 		return nil, err
 	}
@@ -60,6 +77,7 @@ func CreateProxyHost(a *access.Access, in ProxyInput) (*model.ProxyHost, error) 
 		ForwardHost:           *in.ForwardHost,
 		ForwardPort:           *in.ForwardPort,
 		ForwardScheme:         *in.ForwardScheme,
+		UpstreamServiceID:     upstreamID,
 		AdvancedConfig:        strOr(in.AdvancedConfig, ""),
 		Meta:                  mapOr(in.Meta),
 		Enabled:               boolOr(in.Enabled, true),
@@ -117,6 +135,8 @@ func UpdateProxyHost(a *access.Access, id uint, in ProxyInput) (*model.ProxyHost
 	if err := a.Can("proxy_hosts:update"); err != nil {
 		return nil, err
 	}
+	upstreamMutation.Lock()
+	defer upstreamMutation.Unlock()
 	current, err := GetProxyHost(a, id, nil)
 	if err != nil {
 		return nil, err
@@ -131,6 +151,9 @@ func UpdateProxyHost(a *access.Access, id uint, in ProxyInput) (*model.ProxyHost
 		}
 	}
 	locs := locationMaps(in.Locations)
+	if _, err := assertProxyTarget(a, in, locs, current); err != nil {
+		return nil, err
+	}
 	if locs != nil {
 		if err := validateLocations(locs); err != nil {
 			return nil, err
@@ -210,6 +233,9 @@ func fillProxyUpdates(current *model.ProxyHost, in ProxyInput, locs []map[string
 			return err
 		}
 		updates["forward_port"] = *in.ForwardPort
+	}
+	if in.UpstreamService.Set {
+		updates[colUpstreamServiceID] = in.UpstreamService.ID
 	}
 	if in.AccessListID != nil {
 		updates["access_list_id"] = *in.AccessListID
@@ -317,6 +343,8 @@ func DeleteProxyHost(a *access.Access, id uint) error {
 	if err := a.Can("proxy_hosts:delete"); err != nil {
 		return err
 	}
+	upstreamMutation.Lock()
+	defer upstreamMutation.Unlock()
 	row, err := GetProxyHost(a, id, nil)
 	if err != nil {
 		return err
@@ -344,6 +372,8 @@ func setProxyEnabled(a *access.Access, id uint, enabled bool) error {
 	if err := a.Can("proxy_hosts:update"); err != nil {
 		return err
 	}
+	upstreamMutation.Lock()
+	defer upstreamMutation.Unlock()
 	row, err := loadProxyRender(id)
 	if err != nil {
 		return err
@@ -409,6 +439,7 @@ func loadProxyRender(id uint) (*model.ProxyHost, error) {
 }
 
 func preloadProxy(q *gorm.DB, expand []string) *gorm.DB {
+	q = q.Preload("UpstreamService", func(tx *gorm.DB) *gorm.DB { return tx.Select("id", "name") })
 	if wants(expand, relOwner) {
 		q = q.Preload("Owner")
 	}
