@@ -16,6 +16,20 @@ ENV GOPROXY="${GOPROXY:-}" CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH
 RUN go build -trimpath -ldflags "-s -w" -o /out/npm ./cmd/server
 RUN go build -trimpath -ldflags "-s -w" -o /out/regenerate-config ./cmd/regenerate-config
 
+FROM --platform=$BUILDPLATFORM golang:1 AS npm-sync-build
+WORKDIR /src
+ADD https://github.com/ToYoNiX/nginx-proxy-manager-sync.git#7ef59fdc8039beca047fa8c759295df3b00dfc2c /src/
+COPY docker/npm-sync/upstream-services.patch /tmp/upstream-services.patch
+RUN git apply --recount /tmp/upstream-services.patch
+COPY docker/npm-sync/failure_email.go docker/npm-sync/failure_email_test.go cmd/npm-sync/
+COPY docker/npm-sync/upstream_client.go internal/npm/upstream_service.go
+COPY docker/npm-sync/primary_trust.go docker/npm-sync/primary_trust_test.go internal/npm/
+COPY docker/npm-sync/upstream_sync.go docker/npm-sync/upstream_sync_test.go internal/sync/
+RUN go test ./...
+ARG TARGETOS
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -trimpath -o /npm-sync ./cmd/npm-sync
+
 ### Test CA ###
 FROM nginxproxymanager/testca AS testca
 
@@ -55,6 +69,12 @@ COPY --from=gobuild /out/npm /app/npm
 COPY --from=gobuild /out/regenerate-config /app/regenerate-config
 COPY frontend/dist /app/frontend
 COPY docker/rootfs /
+COPY --from=npm-sync-build /npm-sync /usr/local/bin/npm-sync
+COPY --from=npm-sync-build /src/LICENSE /usr/share/doc/npm-sync/LICENSE
+COPY --chmod=755 docker/npm-sync/service/run /etc/s6-overlay/s6-rc.d/npm-sync/run
+COPY docker/npm-sync/service/type /etc/s6-overlay/s6-rc.d/npm-sync/type
+COPY docker/npm-sync/service/dependencies.d/ /etc/s6-overlay/s6-rc.d/npm-sync/dependencies.d/
+RUN touch /etc/s6-overlay/s6-rc.d/user/contents.d/npm-sync
 
 # Copy test CA cert for use in container and add to trusted certs from a self-signed CA
 COPY --from=testca /home/step/certs/root_ca.crt /etc/ssl/certs/NginxProxyManager.crt

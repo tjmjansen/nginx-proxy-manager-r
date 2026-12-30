@@ -126,7 +126,7 @@ func AssertHostRenderable(hostType string, host map[string]any) error {
 			}
 		}
 	}
-	if hostType == "proxy_host" {
+	if hostType == hostTypeProxy {
 		forward, _ := host["forward_host"].(string)
 		if err := check(upstreamOK(forward), "forward host", forward); err != nil {
 			return err

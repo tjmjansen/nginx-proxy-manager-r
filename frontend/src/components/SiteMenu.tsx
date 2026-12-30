@@ -4,6 +4,7 @@ import {
 	IconFileText,
 	IconHome,
 	IconLock,
+	IconRefresh,
 	IconSettings,
 	IconShield,
 	IconUser,
@@ -111,6 +112,12 @@ const menuItems: MenuItem[] = [
 		to: "/settings",
 		icon: IconSettings,
 		label: "settings",
+		permissionSection: ADMIN,
+	},
+	{
+		to: "/npm-sync",
+		icon: IconRefresh,
+		label: "npm-sync",
 		permissionSection: ADMIN,
 	},
 ];

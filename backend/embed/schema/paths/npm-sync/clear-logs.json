@@ -1,0 +1,20 @@
+{
+	"operationId": "clearNpmSyncLogs",
+	"summary": "Clear the worker's buffered logs",
+	"security": [{ "bearerAuth": [] }],
+	"responses": {
+		"200": {
+			"description": "Log buffer cleared",
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"required": ["cleared"],
+						"properties": { "cleared": { "type": "boolean" } }
+					}
+				}
+			}
+		},
+		"503": { "description": "The worker is disabled or unavailable" }
+	}
+}

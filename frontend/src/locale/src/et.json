@@ -955,5 +955,80 @@
 	},
 	"users": {
 		"defaultMessage": "Kasutajad"
+	},
+	"npm-sync": {
+		"defaultMessage": "NPM-i sünkroonimine"
+	},
+	"npm-sync.all-actions": {
+		"defaultMessage": "Kõik toimingud"
+	},
+	"npm-sync.backup": {
+		"defaultMessage": "Replika"
+	},
+	"npm-sync.clear-logs-confirm": {
+		"defaultMessage": "Kas tühjendada NPM-i sünkroonimislogi puhver?"
+	},
+	"npm-sync.cron": {
+		"defaultMessage": "Croni ajakava"
+	},
+	"npm-sync.disabled": {
+		"defaultMessage": "NPM-i sünkroonimine on selles eksemplaris välja lülitatud."
+	},
+	"npm-sync.dry-run": {
+		"defaultMessage": "Proovikäivitus on sisse lülitatud. Replika seadistus jääb samaks."
+	},
+	"npm-sync.failed": {
+		"defaultMessage": "Lõpetatud vigadega"
+	},
+	"npm-sync.last-copied": {
+		"defaultMessage": "Viimati kopeeritud"
+	},
+	"npm-sync.last-run": {
+		"defaultMessage": "Viimane käivitus: {date}"
+	},
+	"npm-sync.log-time": {
+		"defaultMessage": "Kellaaeg"
+	},
+	"npm-sync.master": {
+		"defaultMessage": "Põhieksemplar"
+	},
+	"npm-sync.next-run": {
+		"defaultMessage": "Järgmine automaatne käivitus {date}"
+	},
+	"npm-sync.object-type": {
+		"defaultMessage": "Objekti tüüp"
+	},
+	"npm-sync.objects": {
+		"defaultMessage": "Objektid"
+	},
+	"npm-sync.objects-empty": {
+		"defaultMessage": "Filtrile vastavaid sünkroonimisobjekte ei leitud."
+	},
+	"npm-sync.open-dashboard": {
+		"defaultMessage": "Ava NPM-i sünkroonimise töölaud"
+	},
+	"npm-sync.reachable": {
+		"defaultMessage": "NPM-i sünkroonimisteenus on ühendatud."
+	},
+	"npm-sync.run": {
+		"defaultMessage": "Sünkrooni kohe"
+	},
+	"npm-sync.running": {
+		"defaultMessage": "Sünkroonimine on pooleli"
+	},
+	"npm-sync.schedule-disabled": {
+		"defaultMessage": "Automaatsed käivitused on keelatud"
+	},
+	"npm-sync.search-objects": {
+		"defaultMessage": "Otsi objekte"
+	},
+	"npm-sync.simulated": {
+		"defaultMessage": "Proovikäivitus"
+	},
+	"npm-sync.succeeded": {
+		"defaultMessage": "Õnnestus"
+	},
+	"npm-sync.unavailable": {
+		"defaultMessage": "NPM ei saanud sünkroonimisteenusega ühendust."
 	}
 }

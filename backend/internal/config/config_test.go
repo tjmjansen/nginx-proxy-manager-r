@@ -186,8 +186,8 @@ func TestKeyErrorsAndHelpers(t *testing.T) {
 		t.Fatal("flags should be off")
 	}
 	major, minor, revision := Version()
-	if major != "2" || minor != "0" || revision != "0" {
-		t.Fatalf("%s.%s.%s", major, minor, revision)
+	if major != "3" || minor != "0" || revision != "0" {
+		t.Fatalf("default version = %s.%s.%s, want 3.0.0", major, minor, revision)
 	}
 	t.Setenv("NPM_BUILD_VERSION", "v1")
 	major, minor, revision = Version()

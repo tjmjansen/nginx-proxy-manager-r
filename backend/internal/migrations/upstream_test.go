@@ -17,7 +17,7 @@ const (
 	upstreamDDL = `CREATE TABLE upstream_service (id varchar(36) NOT NULL PRIMARY KEY,
 		name varchar(100) NOT NULL, scheme varchar(5) NOT NULL, zone_kb integer NOT NULL,
 		connect_timeout integer NOT NULL, retry_on text NOT NULL, servers text NOT NULL)`
-	upstreamLinkDDL  = `ALTER TABLE proxy_host ADD COLUMN upstream_service_id varchar(36)
+	upstreamLinkDDL = `ALTER TABLE proxy_host ADD COLUMN upstream_service_id varchar(36)
 		REFERENCES upstream_service(id)`
 	upstreamIndexDDL = `CREATE INDEX proxy_host_upstream_service_id_index ON proxy_host(upstream_service_id)`
 )

@@ -67,7 +67,7 @@ func validUpstreamAddress(address string) bool {
 	if address == "" || len(address) > 253 {
 		return false
 	}
-	for _, label := range strings.Split(strings.TrimSuffix(address, "."), ".") {
+	for label := range strings.SplitSeq(strings.TrimSuffix(address, "."), ".") {
 		if !patternDNSLabel.MatchString(label) {
 			return false
 		}

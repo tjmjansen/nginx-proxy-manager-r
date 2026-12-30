@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 
 	"npm/internal/access"
@@ -158,9 +159,10 @@ func SaveUpstreamService(a *access.Access, service model.UpstreamService) (*mode
 	if err != nil {
 		return nil, err
 	}
-	if err := applyUpstreamConfig(service.ID, &config, func(tx *gorm.DB) error {
+	err = applyUpstreamConfig(service.ID, &config, func(tx *gorm.DB) error {
 		return tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "id"}}, UpdateAll: true}).Create(&service).Error
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
 	}
 	return &service, nil
@@ -268,8 +270,8 @@ func writeUpstreamFile(path string, content *string) error {
 
 func restoreUpstreamFiles(applied []upstreamFile, reload func() error) error {
 	var result error
-	for i := len(applied) - 1; i >= 0; i-- {
-		result = errors.Join(result, writeUpstreamFile(applied[i].path, applied[i].previous))
+	for _, file := range slices.Backward(applied) {
+		result = errors.Join(result, writeUpstreamFile(file.path, file.previous))
 	}
 	if len(applied) > 0 {
 		result = errors.Join(result, reload())

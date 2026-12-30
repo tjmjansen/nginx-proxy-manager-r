@@ -85,6 +85,18 @@
 				"$ref": "./paths/audit-log/id/get.json"
 			}
 		},
+		"/npm-sync": {
+			"get": { "$ref": "./paths/npm-sync/get.json" }
+		},
+		"/npm-sync/logs": {
+			"get": { "$ref": "./paths/npm-sync/logs.json" }
+		},
+		"/npm-sync/logs/clear": {
+			"post": { "$ref": "./paths/npm-sync/clear-logs.json" }
+		},
+		"/npm-sync/run": {
+			"post": { "$ref": "./paths/npm-sync/run.json" }
+		},
 		"/logs/sources": {
 			"get": {
 				"$ref": "./paths/logs/sources/get.json"

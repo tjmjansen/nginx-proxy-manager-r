@@ -22,6 +22,7 @@ func Router() http.Handler {
 	r.Get("/", health)
 	r.Post("/setup/database", databaseAlreadySetUp)
 	RegisterHosts(r)
+	registerNpmSync(r)
 	r.Mount("/", extra())
 	r.NotFound(notFound())
 	return r

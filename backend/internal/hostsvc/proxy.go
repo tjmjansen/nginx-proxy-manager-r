@@ -27,15 +27,7 @@ func CreateProxyHost(a *access.Access, in ProxyInput) (*model.ProxyHost, error) 
 		return nil, err
 	}
 	if upstreamID != nil {
-		if in.ForwardScheme == nil {
-			in.ForwardScheme = new(schemeHTTP)
-		}
-		if in.ForwardHost == nil {
-			in.ForwardHost = new("127.0.0.1")
-		}
-		if in.ForwardPort == nil {
-			in.ForwardPort = new(80)
-		}
+		setUpstreamForwardDefaults(&in)
 	}
 	if in.DomainNames == nil || in.ForwardScheme == nil || in.ForwardHost == nil || in.ForwardPort == nil {
 		return nil, errs.Validation("domain_names, forward_scheme, forward_host and forward_port are required")
@@ -128,6 +120,19 @@ func CreateProxyHost(a *access.Access, in ProxyInput) (*model.ProxyHost, error) 
 	}
 	stripNginxRuntime(created.Meta)
 	return created, nil
+}
+
+// Upstream-backed hosts still store forwarding fields for API and database compatibility.
+func setUpstreamForwardDefaults(in *ProxyInput) {
+	if in.ForwardScheme == nil {
+		in.ForwardScheme = new(schemeHTTP)
+	}
+	if in.ForwardHost == nil {
+		in.ForwardHost = new("127.0.0.1")
+	}
+	if in.ForwardPort == nil {
+		in.ForwardPort = new(80)
+	}
 }
 
 // UpdateProxyHost is exported.

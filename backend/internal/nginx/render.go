@@ -16,6 +16,8 @@ import (
 	"github.com/osteele/liquid"
 )
 
+const hostTypeProxy = "proxy_host"
+
 var LoadAccessList func(id uint) (map[string]any, error)
 
 var LoadCertificate func(id uint) (map[string]any, error)
@@ -73,7 +75,7 @@ func Render(hostType string, host any) (string, error) {
 	if err := loadRelations(nice, bindings); err != nil {
 		return "", err
 	}
-	if nice == "proxy_host" {
+	if nice == hostTypeProxy {
 		if err := bindUpstream(bindings); err != nil {
 			return "", err
 		}
@@ -193,7 +195,7 @@ func loadRelations(hostType string, host map[string]any) error {
 			host["certificate"] = cert
 		}
 	}
-	if hostType != "proxy_host" {
+	if hostType != hostTypeProxy {
 		return nil
 	}
 	listID := uintNum(host["access_list_id"])

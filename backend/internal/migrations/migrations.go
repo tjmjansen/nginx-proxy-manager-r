@@ -148,7 +148,7 @@ func baselineKnex(sqlDB *sql.DB, engine string, m *polyschema.Migrator, files fs
 	}
 	now := time.Now().UTC()
 	for _, f := range parsed {
-		if f.Version > lastBaselineVersion && !(hasUpstreams && f.Version == upstreamVersion) {
+		if f.Version > lastBaselineVersion && (!hasUpstreams || f.Version != upstreamVersion) {
 			continue
 		}
 		if _, err := tx.Exec(insert, f.Version, f.Name, f.Checksum, now); err != nil {

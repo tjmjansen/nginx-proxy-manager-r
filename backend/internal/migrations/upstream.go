@@ -59,8 +59,9 @@ func validateLegacyUpstreamSchema(db *sql.DB, engine string) error {
 		}
 	}
 	var orphans int
-	if err := db.QueryRow(`SELECT COUNT(*) FROM proxy_host p LEFT JOIN upstream_service u
-		ON p.upstream_service_id = u.id WHERE p.upstream_service_id IS NOT NULL AND u.id IS NULL`).Scan(&orphans); err != nil {
+	err = db.QueryRow(`SELECT COUNT(*) FROM proxy_host p LEFT JOIN upstream_service u
+		ON p.upstream_service_id = u.id WHERE p.upstream_service_id IS NOT NULL AND u.id IS NULL`).Scan(&orphans)
+	if err != nil {
 		return fmt.Errorf("could not check legacy upstream service references: %w", err)
 	}
 	if orphans > 0 {

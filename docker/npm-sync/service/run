@@ -1,0 +1,63 @@
+#!/command/with-contenv bash
+# shellcheck shell=bash
+
+set -e -o pipefail
+
+. /usr/bin/common.sh
+
+enabled="${NPM_SYNC_ENABLED:-}"
+if ! [[ "${enabled,,}" =~ ^[[:space:]]*(1|true|yes|on)[[:space:]]*$ ]]; then
+	exec sleep infinity
+fi
+
+if [[ -z "${NPM_SYNC_PRIMARY_URL:-}" || -z "${NPM_SYNC_PRIMARY_USERNAME:-}" ||
+	-z "${NPM_SYNC_PRIMARY_PASSWORD:-}" || -z "${NPM_SYNC_REPLICA_USERNAME:-}" ||
+	-z "${NPM_SYNC_REPLICA_PASSWORD:-}" || -z "${NPM_SYNC_WEB_PASSWORD:-}" ]]; then
+	log_info 'NPM Sync is enabled but needs the primary URL, both NPM accounts and a web password.'
+	exec sleep infinity
+fi
+
+export MASTER_URL="$NPM_SYNC_PRIMARY_URL"
+export MASTER_USERNAME="$NPM_SYNC_PRIMARY_USERNAME"
+export MASTER_PASSWORD="$NPM_SYNC_PRIMARY_PASSWORD"
+export BACKUP1_URL="$NPM_ADMIN_URL"
+export BACKUP1_USERNAME="$NPM_SYNC_REPLICA_USERNAME"
+export BACKUP1_PASSWORD="$NPM_SYNC_REPLICA_PASSWORD"
+export WEB_PORT=8080
+export WEB_USERNAME="${NPM_SYNC_WEB_USERNAME:-admin}"
+export WEB_PASSWORD="$NPM_SYNC_WEB_PASSWORD"
+export DRY_RUN="${NPM_SYNC_DRY_RUN:-true}"
+export NPM_SYNC_UPSTREAM_SERVICES=true
+export NPM_SYNC_REQUIRE_V3=true
+if [[ -v NPM_SYNC_CRON ]]; then
+	export CRON="$NPM_SYNC_CRON"
+fi
+
+if [[ "${NPM_SYNC_PRIMARY_TRUST_ON_FIRST_USE:-}" == true &&
+	-z "${NPM_SYNC_PRIMARY_CA_FILE:-}" && "$MASTER_URL" != https://* ]]; then
+	log_info 'NPM Sync automatic primary trust requires an HTTPS primary URL.'
+	exec sleep infinity
+fi
+
+tls=()
+if [[ "$BACKUP1_URL" == https:* || -n "${NPM_SYNC_PRIMARY_CA_FILE:-}" ]]; then
+	trust_files=("${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}")
+	if [[ "$BACKUP1_URL" == https:* ]]; then
+		trust_files+=(/data/admin-tls/cert.pem)
+	fi
+	if [[ -n "${NPM_SYNC_PRIMARY_CA_FILE:-}" ]]; then
+		trust_files+=("$NPM_SYNC_PRIMARY_CA_FILE")
+	fi
+	trust_bundle=/run/npm-sync-ca.pem
+	(umask 022; cat "${trust_files[@]}" > "$trust_bundle")
+	export SSL_CERT_FILE="$trust_bundle"
+	tls=(--cacert "$trust_bundle")
+fi
+
+log_info 'NPM Sync is waiting for the local NPM setup ...'
+until curl --fail --silent --noproxy '*' --max-time 2 "${tls[@]}" "$BACKUP1_URL/api/" | jq -e '.setup == true' >/dev/null; do
+	sleep 2
+done
+
+log_info 'Starting NPM Sync ...'
+exec s6-setuidgid "$PUID:$PGID" /usr/local/bin/npm-sync

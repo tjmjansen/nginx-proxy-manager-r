@@ -1,0 +1,10 @@
+{
+	"operationId": "startNpmSyncRun",
+	"summary": "Start a run on the configured NPM Sync worker",
+	"security": [{ "bearerAuth": [] }],
+	"responses": {
+		"202": { "description": "Run accepted" },
+		"409": { "description": "A sync is already running" },
+		"503": { "description": "The worker is disabled or unavailable" }
+	}
+}
